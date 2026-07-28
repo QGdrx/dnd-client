@@ -1,0 +1,160 @@
+extends CanvasLayer
+
+signal combat_finished
+
+var attacker: Node2D
+var defender: Node2D
+var attacker_anim: AnimatedSprite2D
+var defender_anim: AnimatedSprite2D
+
+@onready var attacker_marker: Marker2D = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/Control/Marker2D
+@onready var defender_marker: Marker2D = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/Control/Marker2D
+@onready var attacker_hp_text: Label = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer/MarginContainer/GridContainer/Label
+@onready var attacker_atk_text: Label = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer/MarginContainer/GridContainer/Label2
+@onready var attacker_ac_text: Label = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer/MarginContainer/GridContainer/Label3
+@onready var defender_hp_text: Label = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer/MarginContainer/GridContainer/Label
+@onready var defender_atk_text: Label = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer/MarginContainer/GridContainer/Label2
+@onready var defender_ac_text: Label = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer/MarginContainer/GridContainer/Label3
+
+@onready var log_text: RichTextLabel = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/RichTextLabel
+
+@onready var anim_manager : Node2D = $"../Game/AnimationManager"
+
+signal continue_pressed
+var waiting_for_input: bool = false
+
+
+func _input(event: InputEvent) -> void:
+	if not waiting_for_input:
+		return
+	if event.is_action_pressed("Confirm"):
+		waiting_for_input = false
+		get_viewport().set_input_as_handled()
+		emit_signal("continue_pressed")
+
+
+func wait_for_player_input() -> void:
+	waiting_for_input = true
+	await continue_pressed
+
+
+
+func create_combat(_attacker: Node2D, _defender: Node2D) -> void:
+	attacker = _attacker
+	defender = _defender
+	if attacker == null or defender == null:
+		push_error("The attacker or defender is null")
+		return
+
+	# On supprime au cas ou il y aurait des restes d'anciens sprites
+	for child in attacker_marker.get_children():
+		child.queue_free()
+	for child in defender_marker.get_children():
+		child.queue_free()
+	
+	attacker_anim = showsprite(attacker, false)
+	defender_anim = showsprite(defender, true)
+	if attacker_anim:
+		attacker_marker.add_child(attacker_anim)
+	if defender_anim:
+		defender_marker.add_child(defender_anim)
+		
+	update_stats()
+	log_text.append_text("%s entre en combat contre %s !" % [attacker.name, defender.name] + "\n")
+	log_text.scroll_to_line(log_text.get_line_count())
+	run_combat()
+
+
+func run_combat() -> void:
+	var combatants = [
+		{"unit": attacker, "sprite": attacker_anim},
+		{"unit": defender, "sprite": defender_anim}
+	]
+	var turn : int = 0
+	
+	while is_instance_valid(combatants[0].unit) and is_instance_valid(combatants[1].unit):
+		var actor = combatants[turn % 2]
+		var target = combatants[(turn + 1) % 2]
+		
+		if actor.unit.name == "Player2D":
+			await wait_for_player_input()
+		
+		# Attaque
+		if actor.unit.name == "Player2D":
+			var attack_anim = ["Attack1", "Attack2", "Attack3"][randi_range(0, 2)]
+			anim_manager.play_anim(actor.sprite, attack_anim)
+		else:
+			anim_manager.play_anim(actor.sprite, "Attack")
+		await anim_manager.await_animation_finished(actor.sprite)
+		
+		var attack_roll: int = randi_range(1, 20) + actor.unit.Bonus_Attack
+		log_text.append_text("%s attaque et obtient %d" % [actor.unit.name, attack_roll] + "\n")
+		log_text.scroll_to_line(log_text.get_line_count())
+		
+		# Défense
+		if attack_roll >= target.unit.Armor_Class:
+			var damage = attack_roll - target.unit.Armor_Class
+			target.unit.current_HP -= damage
+			update_stats()
+			
+			if target.unit.current_HP <= 0:
+				log_text.append_text("%s meurt." % target.unit.name + "\n")
+				log_text.scroll_to_line(log_text.get_line_count())
+				
+				if target.sprite != null and target.sprite.sprite_frames.has_animation("Death"):
+					anim_manager.play_anim(target.sprite, "Death")
+					await anim_manager.await_animation_finished(target.sprite)
+					
+				target.unit.queue_free()
+				emit_signal("combat_finished")
+				queue_free()
+				return
+			else:
+				log_text.append_text("%s prend %d dégâts." % [target.unit.name, damage] + "\n")
+				log_text.scroll_to_line(log_text.get_line_count())
+				
+				if target.sprite != null:
+					if target.sprite.sprite_frames.has_animation("Hurt"):
+						anim_manager.play_anim(target.sprite, "Hurt")
+						await anim_manager.await_animation_finished(target.sprite)
+					else:
+						anim_manager.play_anim(target.sprite, "Idle")
+						await get_tree().create_timer(0.15).timeout
+		else:
+			log_text.append_text("%s se défend." % target.unit.name + "\n")
+			log_text.scroll_to_line(log_text.get_line_count())
+			
+			if target.sprite != null:
+				if target.sprite.sprite_frames.has_animation("Defend"):
+					anim_manager.play_anim(target.sprite, "Defend")
+					await anim_manager.await_animation_finished(target.sprite)
+				else:
+					anim_manager.play_anim(target.sprite, "Idle")
+					await get_tree().create_timer(0.15).timeout
+		turn += 1
+
+
+func update_stats() -> void:
+	attacker_hp_text.text = "HP: %d / %d" % [attacker.current_HP, attacker.max_HP]
+	attacker_atk_text.text = "ATK: +%d" % attacker.Bonus_Attack
+	attacker_ac_text.text = "AC: %d" % attacker.Armor_Class
+
+	defender_hp_text.text = "HP: %d / %d" % [defender.current_HP, defender.max_HP]
+	defender_atk_text.text = "ATK: +%d" % defender.Bonus_Attack
+	defender_ac_text.text = "AC: %d" % defender.Armor_Class
+
+
+func showsprite(unit: Node2D, flip_sprite: bool) -> AnimatedSprite2D:
+	var src : AnimatedSprite2D = unit.get_child(0).get_node("AnimatedSprite2D")
+	if src!= null:
+		var copy := AnimatedSprite2D.new()
+		copy.sprite_frames = src.sprite_frames
+		copy.animation = src.animation
+		copy.frame = src.frame
+		copy.flip_h = flip_sprite
+		copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		copy.set_meta("unit", unit)
+		copy.play()
+		copy.scale = Vector2(4.0, 4.0)
+		return copy
+	return null

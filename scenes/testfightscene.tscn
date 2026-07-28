@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://dil8ybjipk6u0"]
+
+[ext_resource type="Texture2D" uid="uid://drsvdnoeoi46" path="res://textures/Combat/ForestRuinsBackground.jpg" id="1_qbk5r"]
+[ext_resource type="Script" uid="uid://dxuydwo8gr1bp" path="res://gdscript/combat_ui.gd" id="1_uu036"]
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=262955067]
+layer = 100
+script = ExtResource("1_uu036")
+
+[node name="Control" type="Control" parent="." unique_id=133349496]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="Control" parent="Control" unique_id=1908838105]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="Control/CenterContainer" unique_id=910336555]
+layout_mode = 0
+offset_left = 113.0
+offset_top = 120.0
+offset_right = 967.0
+offset_bottom = 600.0
+ratio = 1.7778
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer/AspectRatioContainer" unique_id=347915989]
+custom_minimum_size = Vector2(854, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="TextureRect" type="TextureRect" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer" unique_id=1478987747]
+layout_mode = 2
+texture = ExtResource("1_qbk5r")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer" unique_id=706541708]
+layout_mode = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 36
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer" unique_id=653194728]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1227873038]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=188682442]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=19048797]
+custom_minimum_size = Vector2(320, 240)
+layout_mode = 2
+
+[node name="Marker2D" type="Marker2D" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/Control" unique_id=226059162]
+position = Vector2(160, 120)
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=869639761]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer" unique_id=1685800096]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer/MarginContainer" unique_id=926304778]
+layout_mode = 2
+theme_override_constants/h_separation = 54
+columns = 3
+
+[node name="Label" type="Label" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer/MarginContainer/GridContainer" unique_id=714132928]
+layout_mode = 2
+text = "Test 1"
+
+[node name="Label2" type="Label" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer/MarginContainer/GridContainer" unique_id=175681387]
+layout_mode = 2
+text = "Test 2"
+
+[node name="Label3" type="Label" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer/MarginContainer/GridContainer" unique_id=2055858687]
+layout_mode = 2
+text = "Test 3"
+
+[node name="Control2" type="Control" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1795441812]
+layout_mode = 2
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1311905778]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=1501577568]
+custom_minimum_size = Vector2(320, 240)
+layout_mode = 2
+
+[node name="Marker2D" type="Marker2D" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/Control" unique_id=1678296464]
+position = Vector2(160, 120)
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=1184996807]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer" unique_id=48237911]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer/MarginContainer" unique_id=302457475]
+layout_mode = 2
+theme_override_constants/h_separation = 54
+columns = 3
+
+[node name="Label" type="Label" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer/MarginContainer/GridContainer" unique_id=699229605]
+layout_mode = 2
+text = "Test 4"
+
+[node name="Label2" type="Label" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer/MarginContainer/GridContainer" unique_id=650262067]
+layout_mode = 2
+text = "Test 5"
+
+[node name="Label3" type="Label" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/PanelContainer/MarginContainer/GridContainer" unique_id=1673065091]
+layout_mode = 2
+text = "Test 6"
+
+[node name="MarginContainer2" type="MarginContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1252508441]
+layout_mode = 2
+theme_override_constants/margin_top = 0
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/MarginContainer2" unique_id=255635070]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/MarginContainer2/PanelContainer" unique_id=2019772578]
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer" unique_id=1920177619]
+layout_mode = 2
+bbcode_enabled = true

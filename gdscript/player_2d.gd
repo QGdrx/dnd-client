@@ -1,0 +1,68 @@
+extends Node2D
+
+# References
+@onready var anim_manager : Node2D = $"../../../AnimationManager"
+@onready var grid_manager : Node2D = $"../../../GridManager"
+@onready var combat_manager : Node2D =$"../../../CombatManager"
+
+# Player stats
+@export var max_HP : int = 50
+@export var current_HP : int = 50
+@export var Bonus_Attack : int = 3
+@export var Armor_Class : int = 15
+@export var movement_speed : int = 3
+
+# Map related variables
+var current_cell: Vector2i
+var is_moving : bool = false
+var is_choosing_tile : bool = false
+signal moved_finished
+var facing_left: bool = false
+
+const ANIM_DURATIONS: Dictionary = {
+	"Attack1": 0.5,
+	"Attack2": 0.28,
+	"Attack3": 0.4,
+	"Death":   2,
+	"Defend":  0.45,
+	"Hurt":    0.35,
+	"Idle":    1,
+	"Jump":    0.5,
+	"Run":     1.2,
+	"Walk":    1.2,
+}
+
+func get_anim_duration(anim_name: String) -> float:
+	return ANIM_DURATIONS.get(anim_name)
+
+func _ready() -> void:
+	self.z_index = 0
+	add_to_group("units")
+	add_to_group("players")
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("Move"):
+		if is_choosing_tile == true or combat_manager.in_combat == true or is_moving == true: 
+			return
+		is_choosing_tile = true
+		grid_manager.get_reachable_cells(self)
+
+	if is_choosing_tile == false :
+		return
+
+	if event.is_action_pressed("Confirm") :
+		grid_manager.confirm_selection(self)
+	elif event.is_action_pressed("Up") :
+		grid_manager.move_selection(Vector2i.UP)
+	elif event.is_action_pressed("Down") :
+		grid_manager.move_selection(Vector2i.DOWN)
+	elif event.is_action_pressed("Left") :
+		grid_manager.move_selection(Vector2i.LEFT)
+	elif event.is_action_pressed("Right") :
+		grid_manager.move_selection(Vector2i.RIGHT)
+
+	if event is InputEventMouseMotion :
+		var mouse_cell = grid_manager.ground_layer.local_to_map(grid_manager.ground_layer.to_local(get_global_mouse_position()))
+		if grid_manager.is_cell_selectable(mouse_cell) :
+			grid_manager.update_selection_highlight(mouse_cell)

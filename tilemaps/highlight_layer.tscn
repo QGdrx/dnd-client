@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://h40vfyxsnto7"]
+
+[ext_resource type="Texture2D" uid="uid://da11qdil8e3nr" path="res://tilemaps/test/Tilesets/highlight.png" id="1_kysat"]
+[ext_resource type="Texture2D" uid="uid://iwnkgk4iwu8o" path="res://tilemaps/test/Tilesets/Marker.png" id="2_bxctd"]
+[ext_resource type="Texture2D" uid="uid://xi5bx3rkbxl1" path="res://tilemaps/test/Tilesets/Ennemy_Cell.png" id="3_ancvr"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bxctd"]
+texture = ExtResource("1_kysat")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ancvr"]
+texture = ExtResource("2_bxctd")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ho1f3"]
+texture = ExtResource("3_ancvr")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_ancvr"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_bxctd")
+sources/1 = SubResource("TileSetAtlasSource_ancvr")
+sources/2 = SubResource("TileSetAtlasSource_ho1f3")
+
+[node name="highlight_layer" type="TileMapLayer" unique_id=1042280122]
+tile_set = SubResource("TileSet_ancvr")
