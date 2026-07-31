@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="12" height="25" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="58">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="12" height="25" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="60">
  <tileset firstgid="1" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Tileset Grass.tsx"/>
  <tileset firstgid="65" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Plant.tsx"/>
  <tileset firstgid="321" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Tileset Wall.tsx"/>
@@ -249,5 +249,8 @@
   <object id="54" x="82" y="785"/>
   <object id="55" x="54" y="785.5"/>
   <object id="57" x="17" y="786.5"/>
+ </objectgroup>
+ <objectgroup id="18" name="Interactions">
+  <object id="58" x="164" y="101" width="54" height="54.3333"/>
  </objectgroup>
 </map>

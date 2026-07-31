@@ -219,4 +219,5 @@ func _on_button_getplayerhealth_pressed() -> void:
 
 func _on_button_change_scene_pressed() -> void:
 	get_tree().root.add_child(map)
-	get_tree().queue_delete(self)
+	get_tree().current_scene = map
+	queue_free()

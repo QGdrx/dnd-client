@@ -9,7 +9,7 @@ var wood_impact: Array[AudioStream] = [preload("res://sfx/Wood Impact 1.mp3"),
 
 
 func _ready():
-	self.volume_db -= 30
+	self.volume_db -= 5
 
 
 func play_slash_slashes() -> void:

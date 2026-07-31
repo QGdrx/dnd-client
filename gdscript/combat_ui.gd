@@ -19,6 +19,7 @@ var defender_anim: AnimatedSprite2D
 @onready var log_text: RichTextLabel = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/RichTextLabel
 
 @onready var anim_manager : Node2D = $"../Game/AnimationManager"
+@onready var audio_manager : AudioStreamPlayer = $"../Game/AudioStreamManager"
 
 signal continue_pressed
 var waiting_for_input: bool = false
@@ -83,6 +84,7 @@ func run_combat() -> void:
 		if actor.unit.name == "Player2D":
 			var attack_anim = ["Attack1", "Attack2", "Attack3"][randi_range(0, 2)]
 			anim_manager.play_anim(actor.sprite, attack_anim)
+			audio_manager.play_slash_slashes()
 		else:
 			anim_manager.play_anim(actor.sprite, "Attack")
 		await anim_manager.await_animation_finished(actor.sprite)
@@ -123,6 +125,8 @@ func run_combat() -> void:
 		else:
 			log_text.append_text("%s se défend." % target.unit.name + "\n")
 			log_text.scroll_to_line(log_text.get_line_count())
+			if target.unit.name == "Player2D":
+				audio_manager.play_wood_impact()
 			
 			if target.sprite != null:
 				if target.sprite.sprite_frames.has_animation("Defend"):

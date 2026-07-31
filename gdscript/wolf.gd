@@ -7,7 +7,7 @@ extends Node2D
 
 # References
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
-@onready var anim_manager : Node2D = $"../../../AnimationManager"
+@onready var anim_manager : Node2D = $"../../../../AnimationManager"
 
 var current_cell: Vector2i
 

@@ -546,7 +546,7 @@ position = Vector2(16, 32)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=843665031]
 texture_filter = 1
-position = Vector2(0, -20)
+position = Vector2(0, -24)
 sprite_frames = SubResource("SpriteFrames_52lhp")
 animation = &"Attack3"
 

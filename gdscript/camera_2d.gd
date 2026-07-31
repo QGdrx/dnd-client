@@ -1,7 +1,6 @@
 extends Camera2D
 
-@onready var player : Node2D = $"../Units/Players/Player2D"
-
+@onready var player = get_parent()
 
 func _ready() -> void:
 	self.make_current()

@@ -1,9 +1,9 @@
 extends Node2D
 
 # References
-@onready var anim_manager : Node2D = $"../../../AnimationManager"
-@onready var grid_manager : Node2D = $"../../../GridManager"
-@onready var combat_manager : Node2D =$"../../../CombatManager"
+@onready var anim_manager : Node2D = $"../../../../AnimationManager"
+@onready var grid_manager : Node2D = $"../../../../GridManager"
+@onready var combat_manager : Node2D = $"../../../../CombatManager"
 
 # Player stats
 @export var max_HP : int = 50
@@ -48,9 +48,12 @@ func _input(event: InputEvent) -> void:
 		is_choosing_tile = true
 		grid_manager.get_reachable_cells(self)
 
+	if event.is_action_pressed("Interact"):
+		print("Interacted")
+		grid_manager.try_interact(self)
+
 	if is_choosing_tile == false :
 		return
-
 	if event.is_action_pressed("Confirm") :
 		grid_manager.confirm_selection(self)
 	elif event.is_action_pressed("Up") :
@@ -61,7 +64,6 @@ func _input(event: InputEvent) -> void:
 		grid_manager.move_selection(Vector2i.LEFT)
 	elif event.is_action_pressed("Right") :
 		grid_manager.move_selection(Vector2i.RIGHT)
-
 	if event is InputEventMouseMotion :
 		var mouse_cell = grid_manager.ground_layer.local_to_map(grid_manager.ground_layer.to_local(get_global_mouse_position()))
 		if grid_manager.is_cell_selectable(mouse_cell) :

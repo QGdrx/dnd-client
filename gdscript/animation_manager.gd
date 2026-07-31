@@ -1,5 +1,6 @@
 extends Node2D
 
+
 func apply_facing(anim_player: AnimatedSprite2D, facing_left: bool) -> void:
 	if anim_player:
 		anim_player.flip_h = facing_left

@@ -1,13 +1,14 @@
 extends Node2D
 
 # References 
-@onready var map_node : Node2D = $"../ExteriorMapTest"
-@onready var collisions : Node2D = $"../ExteriorMapTest/Collisions"
-@onready var highlight_layer: TileMapLayer = $"../ExteriorMapTest/highlight_layer"
-@onready var ground_layer : TileMapLayer = $"../ExteriorMapTest/Ground"
-@onready var players : Node2D = $"../Units/Players"
-@onready var npcs : Node2D = $"../Units/NPCs"
+var map_node: Node2D
+var collisions: Node2D
+var highlight_layer: TileMapLayer
+var ground_layer: TileMapLayer
+var players: Node2D
+var npcs: Node2D
 @onready var anim_manager : Node2D = $"../AnimationManager"
+@onready var combat_manager : Node = $"../CombatManager"
 
 # Other variables
 const tile_size := Vector2i(32, 32)
@@ -17,11 +18,27 @@ var reachable_cells: Array[Vector2i] = []
 var selected_cell: Vector2i = Vector2i.ZERO
 var obstacle_cells: Array[Vector2i] = []
 
+signal interaction_triggered(cell: Vector2i)
+var interactable_cells: Array[Vector2i] = []
 
-func _ready() -> void:
-	if map_node == null:
-		push_error("Map reference is incorrect")
+
+func setup_for_map(map_content: Node2D) -> void:
+	if map_content == null:
+		push_error("GridManager.setup_for_map: map_content est null")
 		return
+		
+	map_node = map_content
+	collisions = map_content.get_node("Collisions")
+	highlight_layer = map_content.get_node("highlight_layer")
+	ground_layer = map_content.get_node("Ground")
+	var units = map_content.get_node("Units")
+	print(units)
+	players = units.get_node("Players")
+	npcs = units.get_node("NPCs")
+	print(players)
+	print(npcs)
+	
+	tile_layers.clear()
 	for child in map_node.get_children():
 		if child is TileMapLayer:
 			tile_layers.append(child)
@@ -29,26 +46,105 @@ func _ready() -> void:
 		push_error("There is no tiles in the map")
 		return
 		
-	var all_units : Array[Node2D] = []
+	var all_units: Array[Node2D] = []
 	all_units.append_array(players.get_children())
 	all_units.append_array(npcs.get_children())
 	
-	for unit in all_units :
+	for unit in all_units:
 		for layer in tile_layers:
 			var cell_position = ground_layer.local_to_map(ground_layer.to_local(unit.position))
 			if layer.get_cell_source_id(cell_position) != -1:
 				var data := layer.get_cell_tile_data(cell_position)
-				if data != null and data.get_collision_polygons_count(0) == 0:
+				var has_collision := false
+				if data != null and layer.tile_set != null and layer.tile_set.get_physics_layers_count() > 0:
+					has_collision = data.get_collision_polygons_count(0) > 0
+				if data != null and not has_collision:
 					unit.global_position = cell_position * tile_size[0]
 					unit.current_cell = cell_position
 		anim_manager.play_anim(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, "Idle")
-	
+		
 	obstacle_cells.clear()
 	for body in collisions.get_children():
 		if body is StaticBody2D:
 			var cell_position = ground_layer.local_to_map(ground_layer.to_local(body.position))
 			if cell_position not in obstacle_cells:
 				obstacle_cells.append(cell_position)
+	
+	interactable_cells.clear()
+	for layer in tile_layers:
+		for cell in layer.get_used_cells():
+			var data := layer.get_cell_tile_data(cell)
+			if data != null:
+				var metas = data.get_meta_list()
+				if metas.size() > 0:
+					print("Layer: ", layer.name, " cell: ", cell, " metas: ", metas)
+				if data.has_meta("interactable") and data.get_meta("interactable") == true:
+					if cell not in interactable_cells:
+						interactable_cells.append(cell)
+	print("interactable_cells: ", interactable_cells)
+
+
+
+
+
+# change_map(): Détruit entièrement la carte actuelle, instancie la nouvelle scene a la même place dans l'arbre, puis rebranche GridManager dessus via setup_for_map
+func change_map(new_map_scene_path: String) -> void:
+	# Changer le système lorsque l'on aura d'autres maps, potentiellement via personnalized_data dans Tiled
+	var new_map_scene: PackedScene = load("res://scenes/map_cavern_1.tscn")
+	if new_map_scene == null:
+		push_error("GridManager.change_map: impossible de charger %s" % new_map_scene_path)
+		return
+	var map_container := map_node.get_parent()
+	map_node.queue_free()
+	var new_map_content := new_map_scene.instantiate()
+	map_container.add_child(new_map_content)
+	setup_for_map(new_map_content)
+	combat_manager.register_map_units()
+
+# Utilisé par InteractionManager pour lire les proprietes personnalisees Tiled
+func get_cell_tile_data(cell: Vector2i) -> TileData:
+	for layer in tile_layers:
+		if layer == highlight_layer:
+			continue
+		if layer.get_cell_source_id(cell) != -1:
+			var data := layer.get_cell_tile_data(cell)
+			if data != null and data.has_meta("interactable"):
+				print("get_cell_tile_data: trouve sur layer ", layer.name)
+				return data
+	# fallback si aucune tuile de la case n'a le paramètre interactable
+	for layer in tile_layers:
+		if layer == highlight_layer:
+			continue
+		if layer.get_cell_source_id(cell) != -1:
+			var data := layer.get_cell_tile_data(cell)
+			if data != null:
+				return data
+	return null
+
+
+func is_cell_interactable(cell: Vector2i) -> bool:
+	return cell in interactable_cells
+
+
+func get_adjacent_interactable_cell(unit: Node2D) -> Variant:
+	print("current_cell du joueur: ", unit.current_cell)
+	for dir in [Vector2i.UP, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT]:
+		var neighbor: Vector2i = unit.current_cell + dir
+		if is_cell_interactable(neighbor):
+			print(neighbor)
+			return neighbor
+	return null
+
+
+# Appelé quand le joueur appuie sur la touche d'intéraction
+func try_interact(unit: Node2D) -> bool:
+	var target_cell = get_adjacent_interactable_cell(unit)
+	if target_cell == null:
+		print("try_interact returned false")
+		return false
+	interaction_triggered.emit(target_cell)
+	print("try_interact returned true")
+	return true
 
 
 func can_move_to(cell: Vector2i) -> bool:
@@ -73,7 +169,7 @@ func get_reachable_cells(unit : Node2D) -> Array[Vector2i] :
 
 	var visited_cells: Array[Vector2i] = [unit.current_cell]
 	var next_cells_to_check: Array[Vector2i] = [unit.current_cell]
-
+	
 	for i in range(unit.movement_speed) :
 		var new_cells_to_check: Array[Vector2i] = []
 		for cell in next_cells_to_check:
@@ -209,6 +305,7 @@ func move_to_cell(unit : Node2D, cell: Vector2i) -> void:
 		print(unit.current_cell)
 	unit.is_moving = false
 	unit.emit_signal("moved_finished", unit)
+	print("emitting signal : move_finished on ", unit)
 	anim_manager.play_anim(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, "Idle")
 
 

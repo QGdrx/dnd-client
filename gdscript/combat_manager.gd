@@ -1,11 +1,14 @@
 extends Node
-
 var in_combat := false
 
 
 func _ready() -> void:
+	add_to_group("combat_manager")
+
+
+func register_map_units() -> void:
 	for unit in get_tree().get_nodes_in_group("units"):
-		if unit.has_signal("moved_finished"):
+		if unit.has_signal("moved_finished") and not unit.moved_finished.is_connected(_on_unit_moved):
 			unit.moved_finished.connect(_on_unit_moved)
 
 func _on_unit_moved(unit) -> void:
@@ -16,10 +19,10 @@ func _on_unit_moved(unit) -> void:
 	if enemy != null:
 		await start_combat(unit, enemy)
 
-
 func get_adjacent_enemy(unit) -> Node2D:
 	var target_group := "enemies" if unit.is_in_group("players") else "players"
 	for other in get_tree().get_nodes_in_group("units"):
+		print(other)
 		if other == unit:
 			continue
 		if not other.is_in_group(target_group):
