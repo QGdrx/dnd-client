@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://p6pa7547j2w1" path="res://scenes/wolf.tscn" id="4_mc120"]
 
 [node name="Cavern" unique_id=393590873 instance=ExtResource("1_gi5lh")]
+y_sort_enabled = true
 
 [node name="highlight_layer" parent="." index="7" unique_id=1042280122 instance=ExtResource("2_3g3w2")]
 
@@ -18,8 +19,7 @@ position = Vector2(43, 10)
 y_sort_enabled = true
 
 [node name="Player2D" parent="Units/Players" index="0" unique_id=264204371 instance=ExtResource("3_p0abn")]
-y_sort_enabled = true
-position = Vector2(803, 743)
+position = Vector2(900, 748)
 
 [node name="Camera2D" type="Camera2D" parent="Units/Players/Player2D" index="1" unique_id=1736312351]
 position = Vector2(-200, -758)
@@ -31,4 +31,4 @@ y_sort_enabled = true
 
 [node name="Wolf" parent="Units/NPCs" index="0" unique_id=401233365 instance=ExtResource("4_mc120")]
 y_sort_enabled = true
-position = Vector2(431, 307)
+position = Vector2(592, 351)

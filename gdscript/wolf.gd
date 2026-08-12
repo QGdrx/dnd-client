@@ -8,6 +8,7 @@ extends Node2D
 # References
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 @onready var anim_manager : Node2D = $"../../../../AnimationManager"
+@onready var audio_manager : Node = $"../../../../AudioStreamManager"
 
 var current_cell: Vector2i
 
@@ -34,3 +35,9 @@ func play_anim(anim_name: String) -> void:
 
 func await_animation_finished() -> void:
 	anim_manager.await_animation_finished(anim)
+
+func play_attack_sound() -> void:
+	audio_manager.play_wolf_bark()
+ 
+func play_defend_sound() -> void:
+	audio_manager.play_wolf_scared()

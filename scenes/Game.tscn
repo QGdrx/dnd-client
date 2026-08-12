@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://b4a10rypdv18u" path="res://gdscript/combat_manager.gd" id="5_s0nni"]
 [ext_resource type="Script" uid="uid://ciqgeiku3dfjs" path="res://gdscript/grid_manager.gd" id="6_aug50"]
 [ext_resource type="Script" uid="uid://b1mnhb8wmabpg" path="res://gdscript/animation_manager.gd" id="7_kiw3p"]
+[ext_resource type="PackedScene" uid="uid://cmiqs8ca1gexg" path="res://scenes/corrupted_knight.tscn" id="7_mcffj"]
+[ext_resource type="PackedScene" uid="uid://brkmt08fntoim" path="res://scenes/stone_golem.tscn" id="8_2rd6h"]
 [ext_resource type="Script" uid="uid://b65xltcxyllsf" path="res://gdscript/audio_stream_manager.gd" id="8_400sg"]
 [ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="9_g4kob"]
 [ext_resource type="Script" uid="uid://b0umqllr0wkgk" path="res://gdscript/interaction_manager.gd" id="10_3xj3m"]
@@ -16,7 +18,7 @@
 y_sort_enabled = true
 script = ExtResource("1_qy1jj")
 
-[node name="ExteriorMapTest" parent="." unique_id=1743132528 instance=ExtResource("1_400sg")]
+[node name="ExteriorMapTest" parent="." unique_id=1971934296 instance=ExtResource("1_400sg")]
 y_sort_enabled = true
 
 [node name="highlight_layer" parent="ExteriorMapTest" unique_id=1042280122 instance=ExtResource("2_s0nni")]
@@ -28,7 +30,6 @@ y_sort_enabled = true
 y_sort_enabled = true
 
 [node name="Player2D" parent="ExteriorMapTest/Units/Players" unique_id=264204371 instance=ExtResource("3_aug50")]
-y_sort_enabled = true
 position = Vector2(200, 758)
 
 [node name="Camera2D" type="Camera2D" parent="ExteriorMapTest/Units/Players/Player2D" unique_id=292321519]
@@ -42,6 +43,12 @@ y_sort_enabled = true
 [node name="Wolf" parent="ExteriorMapTest/Units/NPCs" unique_id=401233365 instance=ExtResource("4_kiw3p")]
 y_sort_enabled = true
 position = Vector2(242, 661)
+
+[node name="CorruptedKnight" parent="ExteriorMapTest/Units/NPCs" unique_id=1915512690 instance=ExtResource("7_mcffj")]
+position = Vector2(132, 573)
+
+[node name="StoneGolem" parent="ExteriorMapTest/Units/NPCs" unique_id=844741243 instance=ExtResource("8_2rd6h")]
+position = Vector2(308, 732)
 
 [node name="CombatManager" type="Node2D" parent="." unique_id=212486087]
 script = ExtResource("5_s0nni")

@@ -22,6 +22,7 @@ signal interaction_triggered(cell: Vector2i)
 var interactable_cells: Array[Vector2i] = []
 
 
+
 func setup_for_map(map_content: Node2D) -> void:
 	if map_content == null:
 		push_error("GridManager.setup_for_map: map_content est null")
@@ -84,13 +85,9 @@ func setup_for_map(map_content: Node2D) -> void:
 	print("interactable_cells: ", interactable_cells)
 
 
-
-
-
 # change_map(): Détruit entièrement la carte actuelle, instancie la nouvelle scene a la même place dans l'arbre, puis rebranche GridManager dessus via setup_for_map
 func change_map(new_map_scene_path: String) -> void:
-	# Changer le système lorsque l'on aura d'autres maps, potentiellement via personnalized_data dans Tiled
-	var new_map_scene: PackedScene = load("res://scenes/map_cavern_1.tscn")
+	var new_map_scene: PackedScene = load(new_map_scene_path)
 	if new_map_scene == null:
 		push_error("GridManager.change_map: impossible de charger %s" % new_map_scene_path)
 		return
@@ -111,7 +108,7 @@ func get_cell_tile_data(cell: Vector2i) -> TileData:
 			if data != null and data.has_meta("interactable"):
 				print("get_cell_tile_data: trouve sur layer ", layer.name)
 				return data
-	# fallback si aucune tuile de la case n'a le paramètre interactable
+	# fallback si aucune tuile de la case n'a le paramètre "interactable"
 	for layer in tile_layers:
 		if layer == highlight_layer:
 			continue
@@ -163,7 +160,7 @@ func can_move_to(cell: Vector2i) -> bool:
 	return has_tile
 
 
-# Get all reachable cells from a unit
+# Donne toutes les cases atteignable depuis une case
 func get_reachable_cells(unit : Node2D) -> Array[Vector2i] :
 	reachable_cells.clear()
 

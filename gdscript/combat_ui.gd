@@ -65,7 +65,10 @@ func create_combat(_attacker: Node2D, _defender: Node2D) -> void:
 	log_text.scroll_to_line(log_text.get_line_count())
 	run_combat()
 
-
+# Probablement la fonction la plus moche du projet, elle gère tout le système de combat une fois l'UI affichée
+# La fonction devrait de base être dans combat_manager.gd et il faudrait plutôt faire un système
+# qui appelle des fonctions présentent dans les scripts des unités mais je suis limité en temps 
+# donc on va rester comme ça vu que le jeu n'est pas très gros
 func run_combat() -> void:
 	var combatants = [
 		{"unit": attacker, "sprite": attacker_anim},
@@ -81,12 +84,16 @@ func run_combat() -> void:
 			await wait_for_player_input()
 		
 		# Attaque
-		if actor.unit.name == "Player2D":
-			var attack_anim = ["Attack1", "Attack2", "Attack3"][randi_range(0, 2)]
-			anim_manager.play_anim(actor.sprite, attack_anim)
-			audio_manager.play_slash_slashes()
+		var attack_anim : String
+		if actor.unit.name == "Player2D" or actor.unit.name == "CorruptedKnight":
+			attack_anim = ["Attack1", "Attack2", "Attack3"][randi_range(0, 2)]
+		elif actor.unit.name == "StoneGolem" :
+			attack_anim = ["Attack1", "Attack2"][randi_range(0, 1)]
 		else:
-			anim_manager.play_anim(actor.sprite, "Attack")
+			attack_anim = "Attack"
+		
+		anim_manager.play_anim(actor.sprite, attack_anim)
+		actor.unit.play_attack_sound()
 		await anim_manager.await_animation_finished(actor.sprite)
 		
 		var attack_roll: int = randi_range(1, 20) + actor.unit.Bonus_Attack
@@ -109,8 +116,14 @@ func run_combat() -> void:
 					
 				target.unit.queue_free()
 				emit_signal("combat_finished")
+				
+				if  target.unit.name == "Player2D":
+					show_game_over_screen()
+					return
+				
 				queue_free()
-				return
+				
+				
 			else:
 				log_text.append_text("%s prend %d dégâts." % [target.unit.name, damage] + "\n")
 				log_text.scroll_to_line(log_text.get_line_count())
@@ -121,12 +134,11 @@ func run_combat() -> void:
 						await anim_manager.await_animation_finished(target.sprite)
 					else:
 						anim_manager.play_anim(target.sprite, "Idle")
-						await get_tree().create_timer(0.15).timeout
+						await get_tree().create_timer(0.4).timeout
 		else:
 			log_text.append_text("%s se défend." % target.unit.name + "\n")
 			log_text.scroll_to_line(log_text.get_line_count())
-			if target.unit.name == "Player2D":
-				audio_manager.play_wood_impact()
+			target.unit.play_defend_sound()
 			
 			if target.sprite != null:
 				if target.sprite.sprite_frames.has_animation("Defend"):
@@ -162,3 +174,34 @@ func showsprite(unit: Node2D, flip_sprite: bool) -> AnimatedSprite2D:
 		copy.scale = Vector2(4.0, 4.0)
 		return copy
 	return null
+
+func show_game_over_screen() -> void:
+	var overlay := CanvasLayer.new()
+	overlay.layer = 100
+
+	var background := ColorRect.new()
+	background.color = Color(0, 0, 0, 0.7)
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(background)
+
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	overlay.add_child(box)
+
+	var title := Label.new()
+	title.text = "Game Over"
+	title.add_theme_font_size_override("font_size", 32)
+	box.add_child(title)
+
+	var restart_button := Button.new()
+	restart_button.text = "Recommencer"
+	restart_button.pressed.connect(func(): get_tree().reload_current_scene())
+	box.add_child(restart_button)
+
+	var quit_button := Button.new()
+	quit_button.text = "Quitter"
+	quit_button.pressed.connect(func(): get_tree().quit())
+	box.add_child(quit_button)
+
+	get_tree().root.add_child(overlay)

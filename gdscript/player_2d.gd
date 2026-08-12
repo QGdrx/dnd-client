@@ -4,6 +4,7 @@ extends Node2D
 @onready var anim_manager : Node2D = $"../../../../AnimationManager"
 @onready var grid_manager : Node2D = $"../../../../GridManager"
 @onready var combat_manager : Node2D = $"../../../../CombatManager"
+@onready var audio_manager : Node = $"../../../../AudioStreamManager"
 
 # Player stats
 @export var max_HP : int = 50
@@ -68,3 +69,11 @@ func _input(event: InputEvent) -> void:
 		var mouse_cell = grid_manager.ground_layer.local_to_map(grid_manager.ground_layer.to_local(get_global_mouse_position()))
 		if grid_manager.is_cell_selectable(mouse_cell) :
 			grid_manager.update_selection_highlight(mouse_cell)
+
+func play_attack_sound() -> void:
+	audio_manager.play_sword_slashes()
+	pass
+
+func play_defend_sound() -> void:
+	audio_manager.play_shield_impact()
+	pass

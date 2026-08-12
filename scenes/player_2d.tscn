@@ -538,6 +538,7 @@ animations = [{
 size = Vector2(11, 18)
 
 [node name="Player2D" type="Node2D" unique_id=264204371]
+y_sort_enabled = true
 script = ExtResource("1_kjwfp")
 movement_speed = 4
 
