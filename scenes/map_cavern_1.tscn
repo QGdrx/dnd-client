@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://tfh5k1hcdggd"]
 
-[ext_resource type="PackedScene" uid="uid://c57heyud2omwd" path="res://tilemaps/test/maps/Cavern.tmx" id="1_gi5lh"]
+[ext_resource type="PackedScene" uid="uid://b4tstgk884yy4" path="res://tilemaps/test/maps/Cavern.tmx" id="1_gi5lh"]
 [ext_resource type="PackedScene" uid="uid://h40vfyxsnto7" path="res://tilemaps/highlight_layer.tscn" id="2_3g3w2"]
 [ext_resource type="PackedScene" uid="uid://cgruidoxxhwyg" path="res://scenes/player_2d.tscn" id="3_p0abn"]
 [ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="4_bip10"]
@@ -19,7 +19,7 @@ position = Vector2(43, 10)
 y_sort_enabled = true
 
 [node name="Player2D" parent="Units/Players" index="0" unique_id=264204371 instance=ExtResource("3_p0abn")]
-position = Vector2(900, 748)
+position = Vector2(887, 768)
 
 [node name="Camera2D" type="Camera2D" parent="Units/Players/Player2D" index="1" unique_id=1736312351]
 position = Vector2(-200, -758)

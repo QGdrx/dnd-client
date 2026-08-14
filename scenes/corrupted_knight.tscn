@@ -389,9 +389,9 @@ texture_filter = 1
 script = ExtResource("1_lc46s")
 
 [node name="VisualNode" type="Node2D" parent="." unique_id=836469375]
+position = Vector2(0, -16)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=1910082994]
-position = Vector2(15, -4)
 sprite_frames = SubResource("SpriteFrames_wfxgt")
 animation = &"Attack3"
 frame = 9

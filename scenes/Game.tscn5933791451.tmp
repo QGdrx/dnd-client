@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://b53gi6n28lo5j"]
+
+[ext_resource type="PackedScene" uid="uid://dnetpxdkqva5f" path="res://tilemaps/test/maps/ExteriorMapTest.tmx" id="1_400sg"]
+[ext_resource type="Script" uid="uid://cwim5w5ltxyh5" path="res://scenes/game.gd" id="1_qy1jj"]
+[ext_resource type="PackedScene" uid="uid://h40vfyxsnto7" path="res://tilemaps/highlight_layer.tscn" id="2_s0nni"]
+[ext_resource type="PackedScene" uid="uid://cgruidoxxhwyg" path="res://scenes/player_2d.tscn" id="3_aug50"]
+[ext_resource type="PackedScene" uid="uid://p6pa7547j2w1" path="res://scenes/wolf.tscn" id="4_kiw3p"]
+[ext_resource type="Script" uid="uid://b4a10rypdv18u" path="res://gdscript/combat_manager.gd" id="5_s0nni"]
+[ext_resource type="Script" uid="uid://ciqgeiku3dfjs" path="res://gdscript/grid_manager.gd" id="6_aug50"]
+[ext_resource type="Script" uid="uid://b1mnhb8wmabpg" path="res://gdscript/animation_manager.gd" id="7_kiw3p"]
+[ext_resource type="PackedScene" uid="uid://cmiqs8ca1gexg" path="res://scenes/corrupted_knight.tscn" id="7_mcffj"]
+[ext_resource type="PackedScene" uid="uid://brkmt08fntoim" path="res://scenes/stone_golem.tscn" id="8_2rd6h"]
+[ext_resource type="Script" uid="uid://b65xltcxyllsf" path="res://gdscript/audio_stream_manager.gd" id="8_400sg"]
+[ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="9_g4kob"]
+[ext_resource type="Script" uid="uid://b0umqllr0wkgk" path="res://gdscript/interaction_manager.gd" id="10_3xj3m"]
+
+[node name="Game" type="Node2D" unique_id=2030745803]
+y_sort_enabled = true
+script = ExtResource("1_qy1jj")
+
+[node name="ExteriorMapTest" parent="." unique_id=1971934296 instance=ExtResource("1_400sg")]
+y_sort_enabled = true
+
+[node name="highlight_layer" parent="ExteriorMapTest" unique_id=1042280122 instance=ExtResource("2_s0nni")]
+
+[node name="Units" type="Node2D" parent="ExteriorMapTest" unique_id=2027260134]
+y_sort_enabled = true
+
+[node name="Players" type="Node2D" parent="ExteriorMapTest/Units" unique_id=17173747]
+y_sort_enabled = true
+
+[node name="Player2D" parent="ExteriorMapTest/Units/Players" unique_id=264204371 instance=ExtResource("3_aug50")]
+position = Vector2(196, 758)
+
+[node name="Camera2D" type="Camera2D" parent="ExteriorMapTest/Units/Players/Player2D" unique_id=292321519]
+position = Vector2(-200, -758)
+zoom = Vector2(1.8, 1.8)
+script = ExtResource("9_g4kob")
+
+[node name="NPCs" type="Node2D" parent="ExteriorMapTest/Units" unique_id=1800280399]
+y_sort_enabled = true
+
+[node name="Wolf" parent="ExteriorMapTest/Units/NPCs" unique_id=401233365 instance=ExtResource("4_kiw3p")]
+y_sort_enabled = true
+position = Vector2(192, 638)
+
+[node name="CorruptedKnight" parent="ExteriorMapTest/Units/NPCs" unique_id=1915512690 instance=ExtResource("7_mcffj")]
+position = Vector2(193, 561)
+
+[node name="StoneGolem" parent="ExteriorMapTest/Units/NPCs" unique_id=844741243 instance=ExtResource("8_2rd6h")]
+position = Vector2(199, 682)
+
+[node name="CombatManager" type="Node2D" parent="." unique_id=212486087]
+script = ExtResource("5_s0nni")
+
+[node name="GridManager" type="Node2D" parent="." unique_id=289861736]
+script = ExtResource("6_aug50")
+
+[node name="AnimationManager" type="Node2D" parent="." unique_id=92207676]
+script = ExtResource("7_kiw3p")
+
+[node name="InteractionManager" type="Node2D" parent="." unique_id=1709532837]
+script = ExtResource("10_3xj3m")
+
+[node name="AudioStreamManager" type="AudioStreamPlayer" parent="." unique_id=735081848]
+max_polyphony = 5
+bus = &"Sounds"
+script = ExtResource("8_400sg")

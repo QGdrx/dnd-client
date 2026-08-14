@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal combat_finished
 
+
 var attacker: Node2D
 var defender: Node2D
 var attacker_anim: AnimatedSprite2D
@@ -20,6 +21,7 @@ var defender_anim: AnimatedSprite2D
 
 @onready var anim_manager : Node2D = $"../Game/AnimationManager"
 @onready var audio_manager : AudioStreamPlayer = $"../Game/AudioStreamManager"
+@onready var grid_manager : Node2D = $"../Game/GridManager"
 
 signal continue_pressed
 var waiting_for_input: bool = false
@@ -105,7 +107,7 @@ func run_combat() -> void:
 			var damage = attack_roll - target.unit.Armor_Class
 			target.unit.current_HP -= damage
 			update_stats()
-			
+					
 			if target.unit.current_HP <= 0:
 				log_text.append_text("%s meurt." % target.unit.name + "\n")
 				log_text.scroll_to_line(log_text.get_line_count())
@@ -117,10 +119,13 @@ func run_combat() -> void:
 				target.unit.queue_free()
 				emit_signal("combat_finished")
 				
-				if  target.unit.name == "Player2D":
-					show_game_over_screen()
+				if target.unit.name == "Player2D":
+					var cam := _find_camera(target.unit)
+					if cam :
+						show_game_over_screen(cam.global_position, cam.zoom)
+					else :
+						print ("no camera found")
 					return
-				
 				queue_free()
 				
 				
@@ -175,33 +180,49 @@ func showsprite(unit: Node2D, flip_sprite: bool) -> AnimatedSprite2D:
 		return copy
 	return null
 
-func show_game_over_screen() -> void:
+func _find_camera(unit: Node) -> Camera2D:
+	for child in unit.get_children():
+		if child is Camera2D:
+			return child
+	return null
+
+func show_game_over_screen(cam_position: Vector2, cam_zoom: Vector2) -> void:
+	var frozen_camera := Camera2D.new()
+	frozen_camera.global_position = cam_position
+	frozen_camera.zoom = cam_zoom
+	get_tree().root.add_child(frozen_camera)
+	frozen_camera.make_current()
+	
 	var overlay := CanvasLayer.new()
 	overlay.layer = 100
-
 	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.7)
+	background.color = Color(0, 0, 0, 0.75)
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(background)
-
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	overlay.add_child(box)
-
 	var title := Label.new()
 	title.text = "Game Over"
 	title.add_theme_font_size_override("font_size", 32)
 	box.add_child(title)
-
 	var restart_button := Button.new()
 	restart_button.text = "Recommencer"
-	restart_button.pressed.connect(func(): get_tree().reload_current_scene())
+	restart_button.pressed.connect(func():
+		print("1 - bouton cliqué")
+		overlay.queue_free()
+		print("2 - overlay libéré")
+		frozen_camera.queue_free()
+		print("3 - camera libérée")
+		get_tree().change_scene_to_file("res://scenes/Game.tscn")
+		print("4 - change_scene_to_file appelé")
+		queue_free()
+		print("5 - self libéré")
+	)
 	box.add_child(restart_button)
-
 	var quit_button := Button.new()
 	quit_button.text = "Quitter"
 	quit_button.pressed.connect(func(): get_tree().quit())
 	box.add_child(quit_button)
-
 	get_tree().root.add_child(overlay)

@@ -330,7 +330,6 @@ size = Vector2(88, 38)
 script = ExtResource("1_jrowp")
 
 [node name="VisualNode" type="Node2D" parent="." unique_id=703640845]
-position = Vector2(16, 16)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=2058374769]
 texture_filter = 1

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="15" height="38" tilewidth="32" tileheight="32" infinite="0" nextlayerid="10" nextobjectid="82">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="15" height="38" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="87">
  <tileset firstgid="1" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Dungeon Tiles.tsx"/>
  <tileset firstgid="323" source="TX Dungeon Props Objects.tsx"/>
- <tileset firstgid="327" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Dungeon Props 2.tsx"/>
- <tileset firstgid="523" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Dungeon Props.tsx"/>
- <tileset firstgid="779" source="walls_floor.tsx"/>
- <tileset firstgid="1078" source="Cavern Stalagmites.tsx"/>
+ <tileset firstgid="330" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Dungeon Props 2.tsx"/>
+ <tileset firstgid="526" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Dungeon Props.tsx"/>
+ <tileset firstgid="782" source="walls_floor.tsx"/>
+ <tileset firstgid="1081" source="Cavern Stalagmites.tsx"/>
  <layer id="1" name="Water" width="15" height="38">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -140,9 +140,9 @@
 26,71,71,71,71,71,71,71,71,71,71,71,71,71,24,
 26,94,94,94,94,94,94,94,94,94,94,94,94,94,24,
 26,0,0,0,0,0,0,0,0,0,0,0,0,0,24,
-26,0,0,328,0,0,0,0,0,0,0,328,0,0,24,
-26,0,0,342,0,0,0,0,0,0,0,342,0,0,24,
-26,0,0,356,0,0,0,0,0,0,0,356,0,0,24,
+26,0,0,331,0,0,0,0,0,0,0,331,0,0,24,
+26,0,0,345,0,0,0,0,0,0,0,345,0,0,24,
+26,0,0,359,0,0,0,0,0,0,0,359,0,0,24,
 26,0,0,0,0,0,0,0,0,0,0,0,0,0,24,
 25,2,3,0,0,0,0,0,0,0,0,0,1,2,25,
 0,0,25,3,0,0,0,0,0,0,0,1,25,0,0,
@@ -180,8 +180,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,336,0,0,0,0,0,0,0,0,0,0,0,336,0,
-0,350,0,0,0,0,0,0,0,0,0,0,0,350,0,
+0,339,0,0,0,0,0,0,0,0,0,0,0,339,0,
+0,353,0,0,0,0,0,0,0,0,0,0,0,353,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -236,7 +236,7 @@
   <object id="20" gid="323" x="290.667" y="508.667" width="24" height="86"/>
   <object id="21" gid="323" x="164.333" y="510" width="24" height="86"/>
   <object id="26" gid="326" x="288" y="384" width="46" height="82"/>
-  <object id="51" gid="1085" x="288.333" y="1148.67" width="32" height="33"/>
+  <object id="51" gid="1088" x="288.333" y="1148.67" width="32" height="33"/>
  </objectgroup>
  <layer id="5" name="Interact" width="15" height="38">
   <data encoding="csv">
@@ -284,8 +284,8 @@
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,557,622,621,620,0,0,0,0,0,622,557,558,619,0,
-0,573,638,637,636,0,0,0,0,0,638,573,574,635,0,
+0,560,625,624,623,0,0,0,0,0,625,560,561,622,0,
+0,576,641,640,639,0,0,0,0,0,641,576,577,638,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -322,6 +322,9 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
+ <objectgroup id="10" name="Door">
+  <object id="86" gid="329" x="159.818" y="165.091" width="160" height="127"/>
+ </objectgroup>
  <objectgroup id="7" name="Collisions">
   <object id="29" x="37" y="164" width="18.6667" height="23"/>
   <object id="30" x="99.667" y="259.333" width="26" height="24"/>

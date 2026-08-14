@@ -53,14 +53,14 @@ func setup_for_map(map_content: Node2D) -> void:
 	
 	for unit in all_units:
 		for layer in tile_layers:
-			var cell_position = ground_layer.local_to_map(ground_layer.to_local(unit.position))
+			var cell_position = ground_layer.local_to_map(ground_layer.to_local(unit.global_position))
 			if layer.get_cell_source_id(cell_position) != -1:
 				var data := layer.get_cell_tile_data(cell_position)
 				var has_collision := false
 				if data != null and layer.tile_set != null and layer.tile_set.get_physics_layers_count() > 0:
 					has_collision = data.get_collision_polygons_count(0) > 0
 				if data != null and not has_collision:
-					unit.global_position = cell_position * tile_size[0]
+					unit.global_position = ground_layer.to_global(ground_layer.map_to_local(cell_position))
 					unit.current_cell = cell_position
 		anim_manager.play_anim(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, "Idle")
 		
@@ -91,11 +91,20 @@ func change_map(new_map_scene_path: String) -> void:
 	if new_map_scene == null:
 		push_error("GridManager.change_map: impossible de charger %s" % new_map_scene_path)
 		return
+	var saved_hp := -1
+	if players != null:
+		for player in players.get_children():
+			if player.name == "Player2D":
+				saved_hp = player.current_HP
 	var map_container := map_node.get_parent()
 	map_node.queue_free()
 	var new_map_content := new_map_scene.instantiate()
 	map_container.add_child(new_map_content)
 	setup_for_map(new_map_content)
+	if saved_hp >= 0:
+		for player in players.get_children():
+			if player.name == "Player2D":
+				player.current_HP = saved_hp
 	combat_manager.register_map_units()
 
 # Utilisé par InteractionManager pour lire les proprietes personnalisees Tiled
@@ -296,7 +305,7 @@ func move_to_cell(unit : Node2D, cell: Vector2i) -> void:
 		anim_manager.apply_facing(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, unit.facing_left)
 		
 		var tween = create_tween()
-		tween.tween_property(unit, "global_position", Vector2(step_cell * tile_size), 0.26)
+		tween.tween_property(unit, "global_position", ground_layer.to_global(ground_layer.map_to_local(step_cell)), 0.26)
 		await tween.finished
 		unit.current_cell = step_cell
 		print(unit.current_cell)

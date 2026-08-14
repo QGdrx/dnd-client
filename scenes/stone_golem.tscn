@@ -371,10 +371,10 @@ animations = [{
 script = ExtResource("1_e078r")
 
 [node name="VisualNode" type="Node2D" parent="." unique_id=1862222589]
+position = Vector2(5, -16)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=266079657]
 texture_filter = 1
-position = Vector2(21, -6)
 sprite_frames = SubResource("SpriteFrames_vufvg")
 animation = &"Idle"
 frame_progress = 0.36412442

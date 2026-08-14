@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="34" height="31" tilewidth="32" tileheight="32" infinite="0" nextlayerid="10" nextobjectid="62">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="34" height="31" tilewidth="32" tileheight="32" infinite="0" nextlayerid="10" nextobjectid="66">
  <tileset firstgid="1" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Dungeon Tiles.tsx"/>
  <tileset firstgid="323" source="C:/Users/quent/Documents/Travail/Stage5a/Tiled/Projects/Tilesets/TX Dungeon Props 2.tsx"/>
  <tileset firstgid="519" source="Cavern Stalagmites.tsx"/>
@@ -307,9 +307,5 @@
   <object id="51" x="328.333" y="869" width="14" height="19.3333"/>
   <object id="52" x="197" y="904" width="19" height="17"/>
   <object id="53" x="228.5" y="906" width="17" height="15"/>
-  <object id="58" x="834.727" y="294.364" width="20.3636" height="18.9091"/>
-  <object id="59" x="866.545" y="297.455" width="22.3636" height="20.1818"/>
-  <object id="60" x="842.545" y="325.455" width="19.2727" height="17.8182"/>
-  <object id="61" x="871.455" y="325.455" width="15.6364" height="15.8182"/>
  </objectgroup>
 </map>
