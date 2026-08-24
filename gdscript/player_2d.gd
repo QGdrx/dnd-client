@@ -10,7 +10,7 @@ extends Node2D
 @export var max_HP : int = 50
 @export var current_HP : int = 50
 @export var Bonus_Attack : int = 3
-@export var Armor_Class : int = 15
+@export var Armor_Class : int = 12
 @export var movement_speed : int = 3
 
 # Map related variables

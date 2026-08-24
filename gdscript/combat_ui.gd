@@ -22,6 +22,7 @@ var defender_anim: AnimatedSprite2D
 @onready var anim_manager : Node2D = $"../Game/AnimationManager"
 @onready var audio_manager : AudioStreamPlayer = $"../Game/AudioStreamManager"
 @onready var grid_manager : Node2D = $"../Game/GridManager"
+@onready var item_manager : Node2D = $"../Game/ItemManager"
 
 signal continue_pressed
 var waiting_for_input: bool = false
@@ -126,6 +127,10 @@ func run_combat() -> void:
 					else :
 						print ("no camera found")
 					return
+				if target.unit.name == "CorruptedKnight":
+					pass
+				if target.unit.name == "StoneGolem":
+					pass
 				queue_free()
 				
 				

@@ -22,7 +22,6 @@ y_sort_enabled = true
 position = Vector2(212, 1138)
 
 [node name="Camera2D" type="Camera2D" parent="Units/Players/Player2D" index="1" unique_id=834277456]
-position = Vector2(-200, -758)
 zoom = Vector2(1.8, 1.8)
 script = ExtResource("19_wk0d5")
 

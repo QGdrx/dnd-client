@@ -1,9 +1,9 @@
 extends Node2D
 # Wolf stats
-@export var max_HP : int = 20
-@export var current_HP : int = 20
+@export var max_HP : int = 25
+@export var current_HP : int = 25
 @export var Bonus_Attack : int = 2
-@export var Armor_Class : int = 10
+@export var Armor_Class : int = 7
 
 # References
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")

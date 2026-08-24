@@ -1,10 +1,10 @@
 extends Node2D
 
 # Corrupted Knight stats
-@export var max_HP : int = 40
+@export var max_HP : int = 50
 @export var current_HP : int = 35
-@export var Bonus_Attack : int = 4
-@export var Armor_Class : int = 12
+@export var Bonus_Attack : int = 12
+@export var Armor_Class : int = 11
 
 # References
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")

@@ -1,7 +1,7 @@
 extends Node
 # Gère les interactions du jeu (portes/coffres)
-# Chaque tuile porte/coffre a un meta booléen unique ("d1", "c2"...) mis à true
-# en plus de "interactable" -> c'est ce meta qui sert d'id
+# Chaque tuile porte/coffre a un meta booléen unique ("d1", "c2"...) mis à true en plus de "interactable"
+# C'est ce booléen qui sert d'id
 
 const DOOR_DATA: Dictionary = {
 	"d1": {"target_scene": "res://scenes/map_cavern_1.tscn", "prompt_text": "Voulez-vous entrer dans la grotte ?"},
@@ -10,14 +10,55 @@ const DOOR_DATA: Dictionary = {
 	"d6": {"target_scene": "res://scenes/map_cavern_3.tscn", "prompt_text": "Voulez-vous franchir la porte ?"}
 }
 
+const CHEST_DATA: Dictionary = {
+	"c1": {"item_id": "shield", "message": "Vous trouvez un Bouclier !"},
+	"c2": {"item_id": "", "message": "Le coffre est vide !"},
+}
+
 @onready var grid_manager: Node2D = $"../GridManager"
+@onready var item_manager: Node = $"../ItemManager"
 var current_dialog: Window = null
+var prompt_label: Label
+
 
 func _ready() -> void:
 	if grid_manager == null:
 		print("Interaction_manager: ERREUR: grid_manager est null, connect impossible")
 		return
 	grid_manager.interaction_triggered.connect(on_interaction_triggered)
+	_create_prompt_label()
+
+func _create_prompt_label() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.layer = 50
+	add_child(canvas)
+	
+	prompt_label = Label.new()
+	prompt_label.text = "Press [I] to interact"
+	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prompt_label.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	prompt_label.offset_top += 40
+	prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	
+	prompt_label.add_theme_font_size_override("font_size", 32)
+	prompt_label.add_theme_color_override("font_color", Color.WHITE)
+	prompt_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	prompt_label.add_theme_constant_override("outline_size", 8)
+	
+	prompt_label.visible = false
+	canvas.add_child(prompt_label)
+
+
+func refresh_prompt(unit: Node2D) -> void:
+	if prompt_label == null:
+		return
+	if has_active_dialog():
+		prompt_label.visible = false
+		return
+	var target_cell = grid_manager.get_adjacent_interactable_cell(unit)
+	prompt_label.visible = target_cell != null
+
 
 # Appelé par GridManager quand une interaction se déclenche
 func on_interaction_triggered(cell: Vector2i) -> void:
@@ -60,16 +101,23 @@ func handle_door(id: String) -> void:
 	print("handle_door, target_scene: '", data["target_scene"], "'")
 	show_confirmation_dialog(data["prompt_text"], func(): grid_manager.change_map(data["target_scene"]))
 
+
 func handle_chest(id: String) -> void:
-	print("handle_chest, id: ", id)
-	match id:
-		"c1":
-			pass 
-			# TODO: donner un item au joueur (faire un item_manager)
-		"c2":
-			show_message_dialog("Le coffre est vide")
-		_:
-			push_error("Id de coffre inconnue: %s" % id)
+	if not CHEST_DATA.has(id):
+		push_error("Id de coffre inconnue: %s" % id)
+		return
+	if item_manager.is_chest_opened(id):
+		show_message_dialog("Le coffre est vide.")
+		return
+	var data: Dictionary = CHEST_DATA[id]
+	item_manager.mark_chest_opened(id)
+	var item_id: String = data.get("item_id", "")
+	if item_id.is_empty():
+		show_message_dialog(data["message"])
+		return
+	item_manager.add_item(item_id)
+	show_message_dialog(data["message"])
+
 
 # Gestion des dialogues
 func has_active_dialog() -> bool:
@@ -78,6 +126,8 @@ func has_active_dialog() -> bool:
 func show_confirmation_dialog(text: String, on_confirmed: Callable) -> void:
 	if has_active_dialog():
 		return
+	if prompt_label != null:
+		prompt_label.visible = false
 	var dialog := ConfirmationDialog.new()
 	dialog.dialog_text = text
 	add_child(dialog)
@@ -88,9 +138,12 @@ func show_confirmation_dialog(text: String, on_confirmed: Callable) -> void:
 	dialog.close_requested.connect(close_dialog)
 	dialog.popup_centered()
 
+
 func show_message_dialog(text: String) -> void:
 	if has_active_dialog():
 		return
+	if prompt_label != null:
+		prompt_label.visible = false
 	var dialog := AcceptDialog.new()
 	dialog.dialog_text = text
 	add_child(dialog)
@@ -103,3 +156,6 @@ func close_dialog() -> void:
 	if current_dialog != null:
 		current_dialog.queue_free()
 		current_dialog = null
+	var players := get_tree().get_nodes_in_group("players")
+	if not players.is_empty():
+		refresh_prompt(players[0])

@@ -1,10 +1,10 @@
 extends Node2D
 
 # Stone Golem stats
-@export var max_HP : int = 40
-@export var current_HP : int = 35
-@export var Bonus_Attack : int = 50
-@export var Armor_Class : int = 12
+@export var max_HP : int = 60
+@export var current_HP : int = 60
+@export var Bonus_Attack : int = 15
+@export var Armor_Class : int = 18
 
 # References
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")

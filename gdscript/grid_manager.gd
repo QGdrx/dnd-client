@@ -7,8 +7,11 @@ var highlight_layer: TileMapLayer
 var ground_layer: TileMapLayer
 var players: Node2D
 var npcs: Node2D
+
 @onready var anim_manager : Node2D = $"../AnimationManager"
 @onready var combat_manager : Node = $"../CombatManager"
+@onready var interaction_manager : Node = $"../InteractionManager"
+@onready var item_manager : Node = $"../ItemManager"
 
 # Other variables
 const tile_size := Vector2i(32, 32)
@@ -63,7 +66,11 @@ func setup_for_map(map_content: Node2D) -> void:
 					unit.global_position = ground_layer.to_global(ground_layer.map_to_local(cell_position))
 					unit.current_cell = cell_position
 		anim_manager.play_anim(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, "Idle")
-		
+		if unit.name == "Player2D" and interaction_manager != null:
+			if unit.has_signal("moved_finished") and not unit.moved_finished.is_connected(interaction_manager.refresh_prompt):
+				unit.moved_finished.connect(interaction_manager.refresh_prompt)
+			interaction_manager.refresh_prompt(unit)
+
 	obstacle_cells.clear()
 	for body in collisions.get_children():
 		if body is StaticBody2D:
@@ -101,10 +108,16 @@ func change_map(new_map_scene_path: String) -> void:
 	var new_map_content := new_map_scene.instantiate()
 	map_container.add_child(new_map_content)
 	setup_for_map(new_map_content)
+	
 	if saved_hp >= 0:
 		for player in players.get_children():
 			if player.name == "Player2D":
 				player.current_HP = saved_hp
+	
+	if item_manager != null:
+		for player in players.get_children():
+			if player.name == "Player2D":
+				item_manager.reapply_equipped_bonuses(player)
 	combat_manager.register_map_units()
 
 # Utilisé par InteractionManager pour lire les proprietes personnalisees Tiled
