@@ -1,17 +1,29 @@
 [gd_scene format=3 uid="uid://bw71digv33rr2"]
 
 [ext_resource type="PackedScene" uid="uid://cu1v1v4mw0l0u" path="res://tilemaps/test/maps/Cave3.tmx" id="1_rlut0"]
+[ext_resource type="Texture2D" uid="uid://4j54w2jepekl" path="res://textures/Worldbuilding/Background/Cave.png" id="6_jhkpe"]
+[ext_resource type="Script" uid="uid://dywbm0xm14b4" path="res://gdscript/background.gd" id="7_3akfe"]
 [ext_resource type="PackedScene" uid="uid://h40vfyxsnto7" path="res://tilemaps/highlight_layer.tscn" id="17_y5bt1"]
 [ext_resource type="PackedScene" uid="uid://cgruidoxxhwyg" path="res://scenes/player_2d.tscn" id="18_ujnri"]
 [ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="19_wk0d5"]
 [ext_resource type="PackedScene" uid="uid://brkmt08fntoim" path="res://scenes/stone_golem.tscn" id="20_e6exp"]
 
-[node name="Cave3" unique_id=2029335451 instance=ExtResource("1_rlut0")]
+[sub_resource type="Gradient" id="Gradient_lvbxp"]
+offsets = PackedFloat32Array(0, 0.4698795, 0.70481926)
+colors = PackedColorArray(1, 0.49395084, 0.3441926, 1, 0.15662652, 0.15662652, 0.15662652, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_jhkpe"]
+gradient = SubResource("Gradient_lvbxp")
+fill = 1
+fill_from = Vector2(0.49130434, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="Cave3" unique_id=52456465 instance=ExtResource("1_rlut0")]
 y_sort_enabled = true
 
-[node name="highlight_layer" parent="." index="10" unique_id=1042280122 instance=ExtResource("17_y5bt1")]
+[node name="highlight_layer" parent="." index="9" unique_id=1042280122 instance=ExtResource("17_y5bt1")]
 
-[node name="Units" type="Node2D" parent="." index="11" unique_id=1163719432]
+[node name="Units" type="Node2D" parent="." index="10" unique_id=1163719432]
 y_sort_enabled = true
 position = Vector2(43, 10)
 
@@ -28,5 +40,90 @@ script = ExtResource("19_wk0d5")
 [node name="NPCs" type="Node2D" parent="Units" index="1" unique_id=1830851306]
 y_sort_enabled = true
 
-[node name="StoneGolem" parent="Units/NPCs" index="0" unique_id=844741243 instance=ExtResource("20_e6exp")]
+[node name="StoneGolem1" parent="Units/NPCs" index="0" unique_id=844741243 instance=ExtResource("20_e6exp")]
 position = Vector2(198, 219)
+
+[node name="Background" type="Sprite2D" parent="." index="11" unique_id=1166205345]
+z_index = -1
+position = Vector2(0, 60)
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("6_jhkpe")
+script = ExtResource("7_3akfe")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." index="12" unique_id=987214135]
+position = Vector2(43, 10)
+color = Color(0.19434938, 0.19434923, 0.19434926, 1)
+
+[node name="Lights" type="Node2D" parent="." index="13" unique_id=1258546089]
+
+[node name="PointLight2D2" type="PointLight2D" parent="Lights" index="0" unique_id=1351495653]
+position = Vector2(112.99999, 229)
+scale = Vector2(6.4914556, 6.6924634)
+energy = 2.0
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D3" type="PointLight2D" parent="Lights" index="1" unique_id=380461271]
+position = Vector2(367, 229)
+scale = Vector2(6.3820815, 6.5797024)
+energy = 2.0
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D4" type="PointLight2D" parent="Lights" index="2" unique_id=346375455]
+position = Vector2(46.00006, 165.00006)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D5" type="PointLight2D" parent="Lights" index="3" unique_id=2083261453]
+position = Vector2(433, 165.00002)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D6" type="PointLight2D" parent="Lights" index="4" unique_id=591732800]
+position = Vector2(177.99998, 740.99994)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D7" type="PointLight2D" parent="Lights" index="5" unique_id=936654365]
+position = Vector2(304.99997, 576.99994)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D8" type="PointLight2D" parent="Lights" index="6" unique_id=685913134]
+position = Vector2(176.99998, 577.99994)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D9" type="PointLight2D" parent="Lights" index="7" unique_id=920785376]
+position = Vector2(304, 422.00003)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D10" type="PointLight2D" parent="Lights" index="8" unique_id=640421450]
+position = Vector2(176.00002, 422.00003)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D11" type="PointLight2D" parent="Lights" index="9" unique_id=475191599]
+position = Vector2(306, 902)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D12" type="PointLight2D" parent="Lights" index="10" unique_id=1605617945]
+position = Vector2(175, 902)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D13" type="PointLight2D" parent="Lights" index="11" unique_id=1831274097]
+position = Vector2(305, 1061)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D14" type="PointLight2D" parent="Lights" index="12" unique_id=1324443711]
+position = Vector2(177, 1061)
+scale = Vector2(4.420411, 4.557289)
+texture = SubResource("GradientTexture2D_jhkpe")
+
+[node name="PointLight2D15" type="PointLight2D" parent="Lights" index="13" unique_id=1203662324]
+position = Vector2(304, 740)
+scale = Vector2(6.4914556, 6.6924634)
+texture = SubResource("GradientTexture2D_jhkpe")

@@ -2,7 +2,6 @@ extends CanvasLayer
 
 signal combat_finished
 
-
 var attacker: Node2D
 var defender: Node2D
 var attacker_anim: AnimatedSprite2D
@@ -19,14 +18,15 @@ var defender_anim: AnimatedSprite2D
 
 @onready var log_text: RichTextLabel = $Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/MarginContainer2/PanelContainer/MarginContainer/RichTextLabel
 
+@onready var combat_manager : Node2D = $"../Game/CombatManager"
 @onready var anim_manager : Node2D = $"../Game/AnimationManager"
-@onready var audio_manager : AudioStreamPlayer = $"../Game/AudioStreamManager"
-@onready var grid_manager : Node2D = $"../Game/GridManager"
-@onready var item_manager : Node2D = $"../Game/ItemManager"
 
 signal continue_pressed
 var waiting_for_input: bool = false
 
+@onready var background = $Control/CenterContainer/AspectRatioContainer/PanelContainer/TextureRect
+var cavern_background = preload("res://textures/Combat/Cavern.png")
+var forest_background = preload("res://textures/Combat/ForestRuins.jpg")
 
 func _input(event: InputEvent) -> void:
 	if not waiting_for_input:
@@ -44,10 +44,15 @@ func wait_for_player_input() -> void:
 
 
 func create_combat(_attacker: Node2D, _defender: Node2D) -> void:
+	if _attacker.get_parent().get_parent().get_parent().name != "ExteriorMapTest" :
+		background.texture = cavern_background
+	else :
+		background.texture = forest_background
+		
 	attacker = _attacker
 	defender = _defender
 	if attacker == null or defender == null:
-		push_error("The attacker or defender is null")
+		push_error("combat_ui : The attacker or defender is null")
 		return
 
 	# On supprime au cas ou il y aurait des restes d'anciens sprites
@@ -73,10 +78,7 @@ func create_combat(_attacker: Node2D, _defender: Node2D) -> void:
 # qui appelle des fonctions présentent dans les scripts des unités mais je suis limité en temps 
 # donc on va rester comme ça vu que le jeu n'est pas très gros
 func run_combat() -> void:
-	var combatants = [
-		{"unit": attacker, "sprite": attacker_anim},
-		{"unit": defender, "sprite": defender_anim}
-	]
+	var combatants = [{"unit": attacker, "sprite": attacker_anim}, {"unit": defender, "sprite": defender_anim}]
 	var turn : int = 0
 	
 	while is_instance_valid(combatants[0].unit) and is_instance_valid(combatants[1].unit):
@@ -85,8 +87,10 @@ func run_combat() -> void:
 		
 		if actor.unit.name == "Player2D":
 			await wait_for_player_input()
+		else :
+			await get_tree().create_timer(0.8).timeout
 		
-		# Attaque
+		# Phase d'Attaque
 		var attack_anim : String
 		if actor.unit.name == "Player2D" or actor.unit.name == "CorruptedKnight":
 			attack_anim = ["Attack1", "Attack2", "Attack3"][randi_range(0, 2)]
@@ -103,7 +107,7 @@ func run_combat() -> void:
 		log_text.append_text("%s attaque et obtient %d" % [actor.unit.name, attack_roll] + "\n")
 		log_text.scroll_to_line(log_text.get_line_count())
 		
-		# Défense
+		# Phase de Défense
 		if attack_roll >= target.unit.Armor_Class:
 			var damage = attack_roll - target.unit.Armor_Class
 			target.unit.current_HP -= damage
@@ -117,6 +121,7 @@ func run_combat() -> void:
 					anim_manager.play_anim(target.sprite, "Death")
 					await anim_manager.await_animation_finished(target.sprite)
 					
+				combat_manager.add_to_death_list(target.unit.name)
 				target.unit.queue_free()
 				emit_signal("combat_finished")
 				
@@ -125,17 +130,16 @@ func run_combat() -> void:
 					if cam :
 						show_game_over_screen(cam.global_position, cam.zoom)
 					else :
-						print ("no camera found")
+						print ("combat_ui : no camera found after player's death")
 					return
-				if target.unit.name == "CorruptedKnight":
-					pass
-				if target.unit.name == "StoneGolem":
-					pass
+				if target.unit.name == "CorruptedKnight1":
+					combat_manager.on_corrupted_knight_death()
+				if target.unit.name == "StoneGolem1":
+					combat_manager.on_golem_death()
 				queue_free()
 				
-				
 			else:
-				log_text.append_text("%s prend %d dégâts." % [target.unit.name, damage] + "\n")
+				log_text.append_text("%s subit %d dégâts." % [target.unit.name, damage] + "\n")
 				log_text.scroll_to_line(log_text.get_line_count())
 				
 				if target.sprite != null:
@@ -146,7 +150,7 @@ func run_combat() -> void:
 						anim_manager.play_anim(target.sprite, "Idle")
 						await get_tree().create_timer(0.4).timeout
 		else:
-			log_text.append_text("%s se défend." % target.unit.name + "\n")
+			log_text.append_text("%s se défend et ne subit aucun dégat." % target.unit.name + "\n")
 			log_text.scroll_to_line(log_text.get_line_count())
 			target.unit.play_defend_sound()
 			
@@ -200,10 +204,10 @@ func show_game_over_screen(cam_position: Vector2, cam_zoom: Vector2) -> void:
 	
 	var overlay := CanvasLayer.new()
 	overlay.layer = 100
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.75)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(background)
+	var go_background := ColorRect.new()
+	go_background.color = Color(0, 0, 0, 0.75)
+	go_background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(go_background)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER

@@ -5,13 +5,15 @@
 [ext_resource type="PackedScene" uid="uid://cgruidoxxhwyg" path="res://scenes/player_2d.tscn" id="3_p0abn"]
 [ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="4_bip10"]
 [ext_resource type="PackedScene" uid="uid://p6pa7547j2w1" path="res://scenes/wolf.tscn" id="4_mc120"]
+[ext_resource type="Texture2D" uid="uid://4j54w2jepekl" path="res://textures/Worldbuilding/Background/Cave.png" id="6_djkqy"]
+[ext_resource type="Script" uid="uid://dywbm0xm14b4" path="res://gdscript/background.gd" id="7_1cx1k"]
 
-[node name="Cavern" unique_id=393590873 instance=ExtResource("1_gi5lh")]
+[node name="Cavern" unique_id=503399727 instance=ExtResource("1_gi5lh")]
 y_sort_enabled = true
 
 [node name="highlight_layer" parent="." index="7" unique_id=1042280122 instance=ExtResource("2_3g3w2")]
 
-[node name="Units" type="Node2D" parent="." index="8" unique_id=1192591450]
+[node name="Units" type="Node2D" parent="." index="9" unique_id=1192591450]
 y_sort_enabled = true
 position = Vector2(43, 10)
 
@@ -29,6 +31,18 @@ script = ExtResource("4_bip10")
 [node name="NPCs" type="Node2D" parent="Units" index="1" unique_id=227273366]
 y_sort_enabled = true
 
-[node name="Wolf" parent="Units/NPCs" index="0" unique_id=401233365 instance=ExtResource("4_mc120")]
+[node name="Wolf3" parent="Units/NPCs" index="0" unique_id=401233365 instance=ExtResource("4_mc120")]
 y_sort_enabled = true
 position = Vector2(592, 351)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." index="10" unique_id=1084695758]
+color = Color(0.19434938, 0.19434923, 0.19434926, 1)
+
+[node name="Background" type="Sprite2D" parent="." index="11" unique_id=398895138]
+z_index = -1
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("6_djkqy")
+script = ExtResource("7_1cx1k")
+
+[node name="Marker2D" type="Marker2D" parent="." index="12" unique_id=1700925044]
+position = Vector2(373, 170)

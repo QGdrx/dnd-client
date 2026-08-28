@@ -22,14 +22,12 @@ func _on_anim_finished(anim_player: Node2D) -> void:
 
 func await_animation_finished(anim_player: AnimatedSprite2D) -> void:
 	if not anim_player:
-		push_error("Can't await animation of inexistent unit")
+		push_error("animation_manager : Can't await animation of inexistent animation player")
 		return
 
 	var anim_name = anim_player.animation
 	var unit = anim_player.get_meta("unit", null)
-
 	var duration : float = 0.45 # Valeur si le perso n'a pas la méthode / variable de temps définies
 	if unit and unit.has_method("get_anim_duration"):
 		duration = unit.get_anim_duration(anim_name)
-
 	await get_tree().create_timer(duration).timeout

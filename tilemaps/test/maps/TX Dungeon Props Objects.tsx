@@ -14,6 +14,10 @@
   <image source="../../../textures/Worldbuilding/Donjon/Objects/Statue2.png" width="46" height="82"/>
  </tile>
  <tile id="6">
+  <properties>
+   <property name="e" type="bool" value="true"/>
+   <property name="interactable" type="bool" value="true"/>
+  </properties>
   <image source="../../../textures/Worldbuilding/Donjon/door.png" width="160" height="127"/>
   <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="160" height="127">

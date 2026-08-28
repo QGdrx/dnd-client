@@ -5,5 +5,5 @@ extends Node2D
 @onready var map_content: Node2D = $ExteriorMapTest
 
 func _ready() -> void:
-	grid_manager.setup_for_map(map_content)
+	grid_manager.setup_for_map(map_content, false)
 	combat_manager.register_map_units()

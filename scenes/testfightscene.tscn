@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dil8ybjipk6u0"]
 
-[ext_resource type="Texture2D" uid="uid://drsvdnoeoi46" path="res://textures/Combat/ForestRuinsBackground.jpg" id="1_qbk5r"]
+[ext_resource type="Texture2D" uid="uid://drsvdnoeoi46" path="res://textures/Combat/ForestRuins.jpg" id="1_qbk5r"]
 [ext_resource type="Script" uid="uid://dxuydwo8gr1bp" path="res://gdscript/combat_ui.gd" id="1_uu036"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=262955067]

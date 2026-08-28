@@ -25,7 +25,6 @@ var sword_block : Array[AudioStream] = [preload("res://sfx/CorruptedKnight/Sword
 func _ready():
 	self.volume_db -= 5
 
-
 func play_sword_slashes() -> void:
 	self.stream = sword_slashes[randi_range(0, sword_slashes.size() - 1)]
 	self.pitch_scale = randf_range(0.85, 1.15)

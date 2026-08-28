@@ -15,6 +15,12 @@ const CHEST_DATA: Dictionary = {
 	"c2": {"item_id": "", "message": "Le coffre est vide !"},
 }
 
+const BACK_DATA: Dictionary = {
+	"b1": {"target_scene": "res://scenes/gamewomanagers.tscn", "prompt_text": "Voulez-vous retourner à la surface ?"},
+	"b2": {"target_scene": "res://scenes/map_cavern_1.tscn", "prompt_text": "Voulez-vous prendre l'échelle ?"},
+	"b3": {"target_scene": "res://scenes/map_cavern_2.tscn", "prompt_text": "Voulez-vous revenir sur vos pas ?"}
+}
+
 @onready var grid_manager: Node2D = $"../GridManager"
 @onready var item_manager: Node = $"../ItemManager"
 var current_dialog: Window = null
@@ -90,6 +96,10 @@ func handle_interaction(id: String) -> void:
 			handle_door(id)
 		"c":
 			handle_chest(id)
+		"b":
+			handle_back(id)
+		"e":
+			handle_end()
 		_:
 			push_error("Id d'interaction inconnu: %s" % id)
 
@@ -99,7 +109,7 @@ func handle_door(id: String) -> void:
 		return
 	var data: Dictionary = DOOR_DATA[id]
 	print("handle_door, target_scene: '", data["target_scene"], "'")
-	show_confirmation_dialog(data["prompt_text"], func(): grid_manager.change_map(data["target_scene"]))
+	show_confirmation_dialog(data["prompt_text"], func(): grid_manager.change_map(data["target_scene"], false))
 
 
 func handle_chest(id: String) -> void:
@@ -118,6 +128,22 @@ func handle_chest(id: String) -> void:
 	item_manager.add_item(item_id)
 	show_message_dialog(data["message"])
 
+
+func handle_back(id: String) -> void:
+	if not BACK_DATA.has(id):
+		push_error("Aucune donnée de back pour id '%s'" % id)
+		return
+	var data: Dictionary = BACK_DATA[id]
+	print("handle_back, target_scene: '", data["target_scene"], "'")
+	show_confirmation_dialog(data["prompt_text"], func(): grid_manager.change_map(data["target_scene"], true))
+
+
+func handle_end() -> void:
+	var missing_keys_message = item_manager.check_final_door()
+	if missing_keys_message.is_empty():
+		print("Le joueur a toutes les clefs")
+	else:
+		show_message_dialog(missing_keys_message)
 
 # Gestion des dialogues
 func has_active_dialog() -> bool:

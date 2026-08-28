@@ -9,7 +9,7 @@ extends Node2D
 # Player stats
 @export var max_HP : int = 50
 @export var current_HP : int = 50
-@export var Bonus_Attack : int = 3
+@export var Bonus_Attack : int = 310
 @export var Armor_Class : int = 12
 @export var movement_speed : int = 3
 
@@ -44,31 +44,34 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("Move"):
-		if is_choosing_tile == true or combat_manager.in_combat == true or is_moving == true: 
+		if is_choosing_tile == true or combat_manager.in_combat == true or is_moving == true or grid_manager.enemies_moving == true:
 			return
 		is_choosing_tile = true
 		grid_manager.get_reachable_cells(self)
 
 	if event.is_action_pressed("Interact"):
+		if grid_manager.enemies_moving:
+			return
 		print("Interacted")
 		grid_manager.try_interact(self)
 
-	if is_choosing_tile == false :
+	if is_choosing_tile == false:
 		return
-	if event.is_action_pressed("Confirm") :
+	if event.is_action_pressed("Confirm"):
 		grid_manager.confirm_selection(self)
-	elif event.is_action_pressed("Up") :
+	elif event.is_action_pressed("Up"):
 		grid_manager.move_selection(Vector2i.UP)
-	elif event.is_action_pressed("Down") :
+	elif event.is_action_pressed("Down"):
 		grid_manager.move_selection(Vector2i.DOWN)
-	elif event.is_action_pressed("Left") :
+	elif event.is_action_pressed("Left"):
 		grid_manager.move_selection(Vector2i.LEFT)
-	elif event.is_action_pressed("Right") :
+	elif event.is_action_pressed("Right"):
 		grid_manager.move_selection(Vector2i.RIGHT)
-	if event is InputEventMouseMotion :
+	if event is InputEventMouseMotion:
 		var mouse_cell = grid_manager.ground_layer.local_to_map(grid_manager.ground_layer.to_local(get_global_mouse_position()))
-		if grid_manager.is_cell_selectable(mouse_cell) :
+		if grid_manager.is_cell_selectable(mouse_cell):
 			grid_manager.update_selection_highlight(mouse_cell)
+
 
 func play_attack_sound() -> void:
 	audio_manager.play_sword_slashes()

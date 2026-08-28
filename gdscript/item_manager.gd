@@ -4,6 +4,8 @@ signal inventory_changed
 signal item_equipped(slot: String, item_id: String)
 signal item_unequipped(slot: String)
 
+@onready var grid_manager = $"../GridManager"
+
 const ITEM_DATA: Dictionary = {
 	"shield": {
 		"name": "Bouclier",
@@ -19,7 +21,7 @@ const ITEM_DATA: Dictionary = {
 		"type": "equipment",
 		"slot": "weapon",
 		"stat_bonuses": {"Bonus_Attack": 13},
-		"icon": null,
+		"icon": "res://textures/Inventory/Sword_sprite.png",
 	},
 	"torch": {
 		"name": "Torche",
@@ -27,13 +29,17 @@ const ITEM_DATA: Dictionary = {
 		"type": "equipment",
 		"slot": "light",
 		"stat_bonuses": {},
-		"icon": null,
+		"icon": "res://textures/Inventory/Torch_sprite.png",
 	},
-	"key_bronze": {"name": "Clé en bronze", "description": "Une clé en bronze.", "type": "key_item", "icon": null},
-	"key_silver": {"name": "Clé en argent", "description": "Une clé en argent.", "type": "key_item", "icon": null},
-	"key_gold": {"name": "Clé en or", "description": "Une clé en or.", "type": "key_item", "icon": null},
-	"key_diamond": {"name": "Clé en diamant", "description": "Une clé en diamants.", "type": "key_item", "icon": null},
+	"key_bronze": {"name": "Clé en bronze", "description": "Une clé en bronze.", "type": "key_item", "icon": "res://textures/Inventory/Bronze_key_sprite.png"},
+	"key_silver": {"name": "Clé en argent", "description": "Une clé en argent.", "type": "key_item", "icon": "res://textures/Inventory/Silver_key_sprite.png"},
+	"key_gold": {"name": "Clé en or", "description": "Une clé en or.", "type": "key_item", "icon": "res://textures/Inventory/Gold_key_sprite.png"},
+	"key_diamond": {"name": "Clé en diamant", "description": "Une clé en diamants.", "type": "key_item", "icon": "res://textures/Inventory/Diamond_key_sprite.png"},
 }
+
+# Réglages de la lumière de torche, ajustables facilement ici
+const TORCH_INDOOR := {"energy": 1, "scale": 1.5}
+const TORCH_OUTDOOR := {"energy": 0.4, "scale": 0.9}
 
 const FINAL_DOOR_KEYS: Array[String] = ["key_bronze", "key_silver", "key_gold", "key_diamond"]
 
@@ -69,11 +75,18 @@ func has_item(item_id: String, quantity: int = 1) -> bool:
 	return inventory.get(item_id, 0) >= quantity
 
 
-func has_all_final_keys() -> bool:
+func check_final_door() -> String:
+	var missing_keys: Array[String] = []
 	for key_id in FINAL_DOOR_KEYS:
 		if not has_item(key_id):
-			return false
-	return true
+			var item_data: Dictionary = ITEM_DATA.get(key_id, {})
+			missing_keys.append(item_data.get("name", key_id))
+	if missing_keys.is_empty():
+		return ""
+	var message := "Il vous manque :\n\n"
+	for key_name in missing_keys:
+		message += "• " + key_name + "\n"
+	return message
 
 
 func get_item_data(item_id: String) -> Dictionary:
@@ -130,7 +143,9 @@ func apply_bonuses(item_id: String) -> void:
 	var bonuses: Dictionary = data.get("stat_bonuses", {})
 	for stat_name in bonuses:
 		player.set(stat_name, player.get(stat_name) + bonuses[stat_name])
-
+	if data.get("slot") == "light":
+		set_torch_active(player, true)
+	
 
 func remove_bonuses(item_id: String) -> void:
 	var player := get_player()
@@ -140,6 +155,9 @@ func remove_bonuses(item_id: String) -> void:
 	var bonuses: Dictionary = data.get("stat_bonuses", {})
 	for stat_name in bonuses:
 		player.set(stat_name, player.get(stat_name) - bonuses[stat_name])
+	if data.get("slot") == "light":
+		set_torch_active(player, false)
+
 
 func reapply_equipped_bonuses(new_player: Node2D) -> void:
 	for slot in equipped:
@@ -148,3 +166,59 @@ func reapply_equipped_bonuses(new_player: Node2D) -> void:
 		var bonuses: Dictionary = data.get("stat_bonuses", {})
 		for stat_name in bonuses:
 			new_player.set(stat_name, new_player.get(stat_name) + bonuses[stat_name])
+		if data.get("slot") == "light":
+			set_torch_active(new_player, true)
+	if not equipped.has("light"):
+		update_background_visibility(false)
+
+
+func set_torch_active(player: Node2D, active: bool) -> void:
+	var visual_node := player.get_child(0)
+	var existing_light := visual_node.get_node_or_null("TorchLight")
+	if active:
+		if existing_light == null:
+			var light := PointLight2D.new()
+			light.name = "TorchLight"
+			light.texture = make_light_texture()
+			visual_node.add_child(light)
+			existing_light = light
+		apply_torch_settings(existing_light)
+	else:
+		if existing_light != null:
+			existing_light.queue_free()
+	update_background_visibility(active)
+
+
+func apply_torch_settings(light: PointLight2D) -> void:
+	var is_dark: bool = grid_manager != null and grid_manager.is_current_map_dark()
+	var settings: Dictionary = TORCH_INDOOR if is_dark else TORCH_OUTDOOR
+	light.energy = settings["energy"]
+	light.texture_scale = settings["scale"]
+
+
+func make_light_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.75, 0.6, 1.0))
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 256
+	tex.height = 256
+	return tex
+
+
+func update_background_visibility(active: bool) -> void:
+	if grid_manager == null:
+		return
+	var background: CanvasItem = grid_manager.get_background_node()
+	if background == null:
+		return
+	var canvas_mod = grid_manager.get_canvas_modulate()
+	if canvas_mod == null or not active:
+		background.self_modulate = Color(1, 1, 1, 1)
+	else:
+		var c = canvas_mod.color
+		background.self_modulate = Color(1.0 / max(c.r, 0.05), 1.0 / max(c.g, 0.05), 1.0 / max(c.b, 0.05), 1.0)

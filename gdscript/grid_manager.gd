@@ -24,11 +24,14 @@ var obstacle_cells: Array[Vector2i] = []
 signal interaction_triggered(cell: Vector2i)
 var interactable_cells: Array[Vector2i] = []
 
+var enemies_moving: bool = false
 
 
-func setup_for_map(map_content: Node2D) -> void:
+# Fonction qui permet de charger correctements tous les détails de la map pour le bon fonctionnement du jeu
+# S'occupe de bien connecter les signaux, de placer les unités aux bons endroits et de récolter toutes les données de la map
+func setup_for_map(map_content: Node2D, placeplayeratmarker: bool) -> void:
 	if map_content == null:
-		push_error("GridManager.setup_for_map: map_content est null")
+		push_error("grid_manager.setup_for_map : map_content est null")
 		return
 		
 	map_node = map_content
@@ -41,13 +44,15 @@ func setup_for_map(map_content: Node2D) -> void:
 	npcs = units.get_node("NPCs")
 	print(players)
 	print(npcs)
+	var marker = map_content.get_node_or_null("Marker2D")
+	print(marker)
 	
 	tile_layers.clear()
 	for child in map_node.get_children():
 		if child is TileMapLayer:
 			tile_layers.append(child)
 	if tile_layers.is_empty():
-		push_error("There is no tiles in the map")
+		push_error("grid_manager : There is no tiles in the map")
 		return
 		
 	var all_units: Array[Node2D] = []
@@ -70,7 +75,21 @@ func setup_for_map(map_content: Node2D) -> void:
 			if unit.has_signal("moved_finished") and not unit.moved_finished.is_connected(interaction_manager.refresh_prompt):
 				unit.moved_finished.connect(interaction_manager.refresh_prompt)
 			interaction_manager.refresh_prompt(unit)
-
+	
+	# Cas ou l'on charge une map déjà visitée, il faut donc apparaître à un autre endroit
+	if placeplayeratmarker:
+		for p in players.get_children():
+			for l in tile_layers:
+				var cell_position = ground_layer.local_to_map(ground_layer.to_local(marker.global_position))
+				if l.get_cell_source_id(cell_position) != -1:
+					var data := l.get_cell_tile_data(cell_position)
+					var has_collision := false
+					if data != null and l.tile_set != null and l.tile_set.get_physics_layers_count() > 0:
+						has_collision = data.get_collision_polygons_count(0) > 0
+					if data != null and not has_collision:
+						p.global_position = ground_layer.to_global(ground_layer.map_to_local(cell_position))
+						p.current_cell = cell_position
+	
 	obstacle_cells.clear()
 	for body in collisions.get_children():
 		if body is StaticBody2D:
@@ -92,13 +111,14 @@ func setup_for_map(map_content: Node2D) -> void:
 	print("interactable_cells: ", interactable_cells)
 
 
-# change_map(): Détruit entièrement la carte actuelle, instancie la nouvelle scene a la même place dans l'arbre, puis rebranche GridManager dessus via setup_for_map
-func change_map(new_map_scene_path: String) -> void:
+# change_map(): Détruit entièrement la carte actuelle, instancie la nouvelle scene a la même place dans l'arbre
+# puis rebranche GridManager dessus via setup_for_map et charge tous les items du joueur ainsi que ses stats
+func change_map(new_map_scene_path: String, placeplayeratmarker: bool) -> void:
 	var new_map_scene: PackedScene = load(new_map_scene_path)
 	if new_map_scene == null:
-		push_error("GridManager.change_map: impossible de charger %s" % new_map_scene_path)
+		push_error("grid_manager.change_map : can't charge new map %s" % new_map_scene_path)
 		return
-	var saved_hp := -1
+	var saved_hp : int
 	if players != null:
 		for player in players.get_children():
 			if player.name == "Player2D":
@@ -107,7 +127,10 @@ func change_map(new_map_scene_path: String) -> void:
 	map_node.queue_free()
 	var new_map_content := new_map_scene.instantiate()
 	map_container.add_child(new_map_content)
-	setup_for_map(new_map_content)
+	if placeplayeratmarker :
+		setup_for_map(new_map_content, true)
+	else :
+		setup_for_map(new_map_content, false)
 	
 	if saved_hp >= 0:
 		for player in players.get_children():
@@ -159,10 +182,8 @@ func get_adjacent_interactable_cell(unit: Node2D) -> Variant:
 func try_interact(unit: Node2D) -> bool:
 	var target_cell = get_adjacent_interactable_cell(unit)
 	if target_cell == null:
-		print("try_interact returned false")
 		return false
 	interaction_triggered.emit(target_cell)
-	print("try_interact returned true")
 	return true
 
 
@@ -183,6 +204,7 @@ func can_move_to(cell: Vector2i) -> bool:
 
 
 # Donne toutes les cases atteignable depuis une case
+# FOnction call par le joueur lorsqu'il veut se déplacer (appuie sur Move)
 func get_reachable_cells(unit : Node2D) -> Array[Vector2i] :
 	reachable_cells.clear()
 
@@ -265,18 +287,16 @@ func get_the_path(start_cell: Vector2i, end_cell: Vector2i) -> Array[Vector2i]:
 	path.reverse()
 	return path
 
-
+# Gestion des highlighs lors du déplacement du joueur
 func refresh_highlights() -> void:
 	clear_highlights()
 	for cell in reachable_cells:
 		highlight_layer.set_cell(cell, 0, Vector2i(0, 0), 0)
 		highlighted_cells.append(cell)
-		
 	for cell in reachable_cells:
 		if is_cell_occupied(cell):
 			highlight_layer.set_cell(cell, 2, Vector2i(0, 0), 0)
 			highlighted_cells.append(cell)
-
 	if is_cell_selectable(selected_cell):
 		highlight_layer.set_cell(selected_cell, 1, Vector2i(0, 0), 0)
 		highlighted_cells.append(selected_cell)
@@ -322,10 +342,12 @@ func move_to_cell(unit : Node2D, cell: Vector2i) -> void:
 		await tween.finished
 		unit.current_cell = step_cell
 		print(unit.current_cell)
+	
 	unit.is_moving = false
 	unit.emit_signal("moved_finished", unit)
-	print("emitting signal : move_finished on ", unit)
 	anim_manager.play_anim(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, "Idle")
+	if unit.is_in_group("players"):
+		await enemy_turn()
 
 
 func move_selection(dir: Vector2i) -> void:
@@ -334,3 +356,56 @@ func move_selection(dir: Vector2i) -> void:
 		target += dir
 	if is_cell_selectable(target):
 		update_selection_highlight(target)
+
+
+func is_current_map_dark() -> bool:
+	if map_node == null:
+		return false
+	return map_node.has_node("CanvasModulate")
+
+
+func get_background_node() -> Node:
+	if map_node == null:
+		return null
+	return map_node.get_node_or_null("Background")
+
+
+func get_canvas_modulate() -> CanvasModulate:
+	if map_node == null:
+		return null
+	return map_node.get_node_or_null("CanvasModulate")
+
+## Fonctions pour les ennemies
+func select_enemy_target(enemy: Node2D, player: Node2D) -> void:
+	reachable_cells = get_reachable_cells(enemy)
+	if reachable_cells.is_empty():
+		return
+	var best_cell: Vector2i
+	var best_distance := INF
+	for cell in reachable_cells:
+		var distance = abs(cell.x - player.current_cell.x) + abs(cell.y - player.current_cell.y)
+		if not is_cell_occupied(cell) and distance < best_distance:
+			best_distance = distance
+			best_cell = cell
+	selected_cell = best_cell
+	confirm_selection(enemy)
+	selected_cell = Vector2i.ZERO
+	reachable_cells.clear()
+	clear_highlights()
+
+func enemy_turn() -> void:
+	enemies_moving = true
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		await move_towards_player(enemy)
+	enemies_moving = false
+
+func move_towards_player(unit : Node2D) -> void:
+	var ps := get_tree().get_nodes_in_group("players")
+	if ps.is_empty():
+		return
+	var p: Node2D = ps[0]
+	var distance = abs(unit.current_cell.x - p.current_cell.x) + abs(unit.current_cell.y - p.current_cell.y)
+	if distance > unit.detection_range:
+		return
+	select_enemy_target(unit, p)
+	await unit.moved_finished

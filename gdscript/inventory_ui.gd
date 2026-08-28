@@ -40,6 +40,12 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("Left"):
 		move_selection(-1)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("Up"):
+		move_selection(4)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("Down"):
+		move_selection(4)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("Confirm"):
 		toggle_equip_selected()
 		get_viewport().set_input_as_handled()

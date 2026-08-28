@@ -7,11 +7,15 @@
 [ext_resource type="PackedScene" uid="uid://p6pa7547j2w1" path="res://scenes/wolf.tscn" id="4_kiw3p"]
 [ext_resource type="Script" uid="uid://b4a10rypdv18u" path="res://gdscript/combat_manager.gd" id="5_s0nni"]
 [ext_resource type="Script" uid="uid://ciqgeiku3dfjs" path="res://gdscript/grid_manager.gd" id="6_aug50"]
+[ext_resource type="PackedScene" uid="uid://cmiqs8ca1gexg" path="res://scenes/corrupted_knight.tscn" id="7_2rd6h"]
 [ext_resource type="Script" uid="uid://b1mnhb8wmabpg" path="res://gdscript/animation_manager.gd" id="7_kiw3p"]
 [ext_resource type="Script" uid="uid://b65xltcxyllsf" path="res://gdscript/audio_stream_manager.gd" id="8_400sg"]
 [ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="9_g4kob"]
+[ext_resource type="Script" uid="uid://dywbm0xm14b4" path="res://gdscript/background.gd" id="9_r7sob"]
+[ext_resource type="Texture2D" uid="uid://crwfw7blu7noi" path="res://textures/Worldbuilding/Background/Forest.png" id="9_y5y3l"]
 [ext_resource type="Script" uid="uid://b0umqllr0wkgk" path="res://gdscript/interaction_manager.gd" id="10_3xj3m"]
 [ext_resource type="Script" uid="uid://d04vf6fjstys1" path="res://gdscript/item_manager.gd" id="13_7ua8r"]
+[ext_resource type="Script" uid="uid://u7icjhiixl2t" path="res://gdscript/save_manager.gd" id="16_vjgi4"]
 
 [node name="Game" type="Node2D" unique_id=2030745803]
 y_sort_enabled = true
@@ -45,6 +49,16 @@ position = Vector2(105, 505)
 [node name="Wolf2" parent="ExteriorMapTest/Units/NPCs" unique_id=831181751 instance=ExtResource("4_kiw3p")]
 position = Vector2(288, 362)
 
+[node name="CorruptedKnight1" parent="ExteriorMapTest/Units/NPCs" unique_id=1915512690 instance=ExtResource("7_2rd6h")]
+position = Vector2(204, 703)
+
+[node name="Background" type="Sprite2D" parent="ExteriorMapTest" unique_id=1579640227]
+z_index = -1
+position = Vector2(0, 100)
+scale = Vector2(0.549, 0.55)
+texture = ExtResource("9_y5y3l")
+script = ExtResource("9_r7sob")
+
 [node name="CombatManager" type="Node2D" parent="." unique_id=212486087]
 script = ExtResource("5_s0nni")
 
@@ -59,6 +73,9 @@ script = ExtResource("10_3xj3m")
 
 [node name="ItemManager" type="Node2D" parent="." unique_id=1071581330]
 script = ExtResource("13_7ua8r")
+
+[node name="SaveManager" type="Node2D" parent="." unique_id=24835077]
+script = ExtResource("16_vjgi4")
 
 [node name="AudioStreamManager" type="AudioStreamPlayer" parent="." unique_id=735081848]
 max_polyphony = 5

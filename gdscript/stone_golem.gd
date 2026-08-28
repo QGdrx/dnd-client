@@ -1,6 +1,7 @@
 extends Node2D
 
 # Stone Golem stats
+var ID : StringName
 @export var max_HP : int = 60
 @export var current_HP : int = 60
 @export var Bonus_Attack : int = 15
@@ -10,6 +11,7 @@ extends Node2D
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 @onready var anim_manager : Node2D = $"../../../../AnimationManager"
 @onready var audio_manager : Node = $"../../../../AudioStreamManager"
+@onready var save_manager : Node = $"../../../../SaveManager"
 
 var current_cell: Vector2i
 
@@ -26,10 +28,13 @@ func get_anim_duration(anim_name: String) -> float:
 	return ANIM_DURATIONS.get(anim_name, 0.45)
 
 func _ready() -> void:
+	ID = self.name
 	add_to_group("units")
 	add_to_group("enemies")
 	if anim:
 		anim.set_meta("unit", self)
+	if save_manager.is_unit_dead(ID):
+		self.queue_free()
 
 func play_anim(anim_name: String) -> void:
 	anim_manager.play_anim(anim, anim_name)

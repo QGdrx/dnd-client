@@ -1,12 +1,24 @@
 [gd_scene format=3 uid="uid://cr40jnsvkooyt"]
 
 [ext_resource type="PackedScene" uid="uid://byll8e6gjbqi6" path="res://tilemaps/test/maps/Cave2.tmx" id="1_w7bjd"]
+[ext_resource type="Texture2D" uid="uid://4j54w2jepekl" path="res://textures/Worldbuilding/Background/Cave.png" id="6_lvbxp"]
+[ext_resource type="Script" uid="uid://dywbm0xm14b4" path="res://gdscript/background.gd" id="7_my125"]
 [ext_resource type="PackedScene" uid="uid://h40vfyxsnto7" path="res://tilemaps/highlight_layer.tscn" id="12_4x0nt"]
 [ext_resource type="PackedScene" uid="uid://cgruidoxxhwyg" path="res://scenes/player_2d.tscn" id="13_kp1v3"]
 [ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="14_e5hyg"]
 [ext_resource type="PackedScene" uid="uid://cmiqs8ca1gexg" path="res://scenes/corrupted_knight.tscn" id="15_wrnut"]
 
-[node name="Cave2" unique_id=1053041562 instance=ExtResource("1_w7bjd")]
+[sub_resource type="Gradient" id="Gradient_lvbxp"]
+offsets = PackedFloat32Array(0, 0.4698795, 0.70481926)
+colors = PackedColorArray(1, 0.49395084, 0.3441926, 1, 0.15662652, 0.15662652, 0.15662652, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_my125"]
+gradient = SubResource("Gradient_lvbxp")
+fill = 1
+fill_from = Vector2(0.49130434, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="Cave2" unique_id=1970088734 instance=ExtResource("1_w7bjd")]
 y_sort_enabled = true
 
 [node name="highlight_layer" parent="." index="9" unique_id=1042280122 instance=ExtResource("12_4x0nt")]
@@ -29,5 +41,32 @@ script = ExtResource("14_e5hyg")
 [node name="NPCs" type="Node2D" parent="Units" index="1" unique_id=1046031583]
 y_sort_enabled = true
 
-[node name="CorruptedKnight" parent="Units/NPCs" index="0" unique_id=1915512690 instance=ExtResource("15_wrnut")]
+[node name="CorruptedKnight1" parent="Units/NPCs" index="0" unique_id=1915512690 instance=ExtResource("15_wrnut")]
 position = Vector2(554, 475)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." index="11" unique_id=2106854558]
+color = Color(0.19793734, 0.19793719, 0.19793722, 1)
+
+[node name="Background" type="Sprite2D" parent="." index="12" unique_id=990974471]
+z_index = -1
+position = Vector2(0, 20)
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("6_lvbxp")
+script = ExtResource("7_my125")
+
+[node name="Marker2D" type="Marker2D" parent="." index="13" unique_id=1683733111]
+position = Vector2(863, 370)
+
+[node name="Lights" type="Node2D" parent="." index="14" unique_id=1550665012]
+
+[node name="PointLight2D" type="PointLight2D" parent="Lights" index="0" unique_id=2133358607]
+position = Vector2(786, 348)
+scale = Vector2(4.420411, 4.557289)
+energy = 1.5
+texture = SubResource("GradientTexture2D_my125")
+
+[node name="PointLight2D2" type="PointLight2D" parent="Lights" index="1" unique_id=1510510574]
+position = Vector2(945, 347)
+scale = Vector2(4.420411, 4.557289)
+energy = 1.5
+texture = SubResource("GradientTexture2D_my125")

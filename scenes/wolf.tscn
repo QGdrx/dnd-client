@@ -319,7 +319,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_2v5l4")
 }],
 "loop": true,
-"name": &"Run",
+"name": &"Walk",
 "speed": 10.0
 }]
 
@@ -335,7 +335,7 @@ script = ExtResource("1_jrowp")
 texture_filter = 1
 position = Vector2(0, -6)
 sprite_frames = SubResource("SpriteFrames_fgi5x")
-animation = &"Hurt"
+animation = &"Walk"
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="VisualNode/AnimatedSprite2D" unique_id=506325411]
 scale = Vector2(0.25, 0.25)

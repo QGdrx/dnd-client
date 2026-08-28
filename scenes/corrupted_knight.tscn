@@ -393,9 +393,7 @@ position = Vector2(0, -16)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=1910082994]
 sprite_frames = SubResource("SpriteFrames_wfxgt")
-animation = &"Attack3"
-frame = 9
-frame_progress = 1.0
+animation = &"Walk"
 flip_h = true
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="VisualNode/AnimatedSprite2D" unique_id=635567245]
