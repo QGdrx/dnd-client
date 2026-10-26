@@ -220,7 +220,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Attack1",
-"speed": 7.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -249,7 +249,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Attack2",
-"speed": 7.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -275,7 +275,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Death",
-"speed": 4.0
+"speed": 3.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -304,7 +304,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Defend",
-"speed": 7.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -333,7 +333,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Hurt",
-"speed": 7.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -362,7 +362,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"Idle",
-"speed": 7.0
+"speed": 5.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_40ysb"]
@@ -377,7 +377,6 @@ position = Vector2(5, -16)
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_vufvg")
 animation = &"Idle"
-frame_progress = 0.36412442
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="VisualNode/AnimatedSprite2D" unique_id=527464217]
 

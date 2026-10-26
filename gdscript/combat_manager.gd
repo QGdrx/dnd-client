@@ -49,6 +49,7 @@ func start_combat(attacker: Node2D, defender: Node2D) -> void:
 		print("combat_manager : Can't start combat if already in combat")
 		return
 	in_combat = true
+	NarratorEvents.combat_started.emit(attacker.name, defender.name)
 	var combat_scene := preload("res://scenes/testfightscene.tscn").instantiate()
 	get_tree().root.add_child(combat_scene)
 	await get_tree().process_frame

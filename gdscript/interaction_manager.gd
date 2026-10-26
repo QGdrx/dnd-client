@@ -23,6 +23,7 @@ const BACK_DATA: Dictionary = {
 
 @onready var grid_manager: Node2D = $"../GridManager"
 @onready var item_manager: Node = $"../ItemManager"
+@onready var audio_manager : Node = $"../AudioStreamManager"
 var current_dialog: Window = null
 var prompt_label: Label
 
@@ -59,7 +60,7 @@ func _create_prompt_label() -> void:
 func refresh_prompt(unit: Node2D) -> void:
 	if prompt_label == null:
 		return
-	if has_active_dialog():
+	if has_active_dialog() or unit.is_moving:
 		prompt_label.visible = false
 		return
 	var target_cell = grid_manager.get_adjacent_interactable_cell(unit)
@@ -123,6 +124,7 @@ func handle_chest(id: String) -> void:
 	item_manager.mark_chest_opened(id)
 	var item_id: String = data.get("item_id", "")
 	if item_id.is_empty():
+		NarratorEvents.empty_chest_opened.emit()
 		show_message_dialog(data["message"])
 		return
 	item_manager.add_item(item_id)
@@ -142,6 +144,7 @@ func handle_end() -> void:
 	var missing_keys_message = item_manager.check_final_door()
 	if missing_keys_message.is_empty():
 		print("Le joueur a toutes les clefs")
+		audio_manager.play_stone_door()
 	else:
 		show_message_dialog(missing_keys_message)
 

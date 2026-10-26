@@ -1,0 +1,69 @@
+extends Node
+
+signal combat_started(attacking: String, defending: String)
+signal combat_ended(victory: bool, attacking: String, defending: String)
+signal item_picked_up(crafted: bool, item_name: String)
+signal map_entered(has_torch: bool, map_name: String)
+signal empty_chest_opened
+signal game_launch
+
+const DISPLAY_NAMES := {
+	"Wolf": "un loup",
+	"CorruptedKnight": "le chevalier corrompu",
+	"StoneGolem": "le golem de pierre",
+	"Player2D": "le joueur",
+	"shield": "le bouclier renforcé",
+	"torch": "la torche",
+	"magic_sword": "l'épée magique",
+	"Cavern": "le premier niveau des cavernes",
+	"Cave2": "le deuxième niveau des cavernes",
+	"Cave3": "le troisième niveau des cavernes",
+	"ExteriorMapTest": "la forêt",
+}
+
+func _ready() -> void:
+	combat_started.connect(on_combat_started)
+	combat_ended.connect(on_combat_ended)
+	item_picked_up.connect(on_item_picked_up)
+	map_entered.connect(on_map_entered)
+	game_launch.connect(on_game_launch)
+	empty_chest_opened.connect(on_empty_chest_opened)
+
+
+func display_name(node_name: String) -> String:
+	for prefix in DISPLAY_NAMES:
+		if node_name.begins_with(prefix):
+			return DISPLAY_NAMES[prefix]
+	return node_name
+
+func on_combat_started (attacking: String, defending: String) -> void:
+	narrate(["Un combat a lieu entre %s et %s." % [display_name(attacking), display_name(defending)]])
+
+func on_combat_ended (victory: bool, enemy_name: String) -> void:
+	if victory:
+		narrate(["Le joueur vient de vaincre %s." % display_name(enemy_name)])
+	else:
+		narrate(["Le joueur vient de mourir contre %s." % display_name(enemy_name)])
+
+func on_item_picked_up (crafted: bool, item_name: String) -> void:
+	if crafted :
+		narrate(["Le joueur vient de fabriquer : %s." % display_name(item_name)])
+	else :
+		narrate(["Le joueur vient de ramasser : %s." % display_name(item_name)])
+
+func on_map_entered (has_torch: bool, map_name : String) -> void :
+	if has_torch :
+		narrate(["Le joueur vient d'entrer dans %s." % display_name(map_name)])
+	else :
+		narrate(["Le joueur vient d'entrer dans %s. Il n'a pas de torche." % display_name(map_name)])
+
+func on_empty_chest_opened() -> void:
+	narrate(["Le joueur vient d'ouvrir un coffre, mais il est vide."])
+
+func on_game_launch () -> void:
+	narrate(["Le joueur entre dans la forêt, il vient de commencer le jeu, explique lui la situation."])
+
+func narrate(facts: Array[String]) -> void:
+	print(facts)
+	var text := "FAITS :\n" + "\n".join(facts.map(func(f): return "- " + f))
+	NarratorLLM.ask(text)

@@ -68,6 +68,7 @@ func add_item(item_id: String, quantity: int = 1) -> void:
 		push_error("ItemManager.add_item: id d'item inconnue '%s'" % item_id)
 		return
 	inventory[item_id] = inventory.get(item_id, 0) + quantity
+	NarratorEvents.item_picked_up.emit(false, item_id)
 	inventory_changed.emit()
 
 

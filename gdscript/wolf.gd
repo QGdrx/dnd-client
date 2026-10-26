@@ -23,12 +23,12 @@ var facing_left: bool = false
 @export var detection_range: int = 6
 
 const ANIM_DURATIONS: Dictionary = {
-	"Attack": 0.5,
-	"Death":   2,
-	"Howl":    1.1,
-	"Hurt":    0.4,
-	"Idle":    1.2,
-	"Walk":    1.2,
+	"Attack": 0.8,
+	"Death":   2.5,
+	"Howl":    1.6,
+	"Hurt":    0.6,
+	"Idle":    1.6,
+	"Walk":    1.6,
 }
 
 func get_anim_duration(anim_name: String) -> float:

@@ -118,6 +118,7 @@ func change_map(new_map_scene_path: String, placeplayeratmarker: bool) -> void:
 	if new_map_scene == null:
 		push_error("grid_manager.change_map : can't charge new map %s" % new_map_scene_path)
 		return
+	NarratorEvents.map_entered.emit(false, String(new_map_scene_path))
 	var saved_hp : int
 	if players != null:
 		for player in players.get_children():
@@ -180,6 +181,8 @@ func get_adjacent_interactable_cell(unit: Node2D) -> Variant:
 
 # Appelé quand le joueur appuie sur la touche d'intéraction
 func try_interact(unit: Node2D) -> bool:
+	if unit.is_moving:
+		return false
 	var target_cell = get_adjacent_interactable_cell(unit)
 	if target_cell == null:
 		return false
@@ -328,7 +331,10 @@ func move_to_cell(unit : Node2D, cell: Vector2i) -> void:
 		return
 	unit.is_moving = true
 	unit.is_choosing_tile = false
+	if unit.is_in_group("players") and interaction_manager != null:
+		interaction_manager.refresh_prompt(unit)
 	clear_highlights()
+
 	anim_manager.play_anim(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, "Walk")
 	for step_cell in path:
 		if step_cell.x > unit.current_cell.x:
@@ -338,7 +344,7 @@ func move_to_cell(unit : Node2D, cell: Vector2i) -> void:
 		anim_manager.apply_facing(unit.get_child(0).get_node("AnimatedSprite2D") as AnimatedSprite2D, unit.facing_left)
 		
 		var tween = create_tween()
-		tween.tween_property(unit, "global_position", ground_layer.to_global(ground_layer.map_to_local(step_cell)), 0.26)
+		tween.tween_property(unit, "global_position", ground_layer.to_global(ground_layer.map_to_local(step_cell)), 0.34)
 		await tween.finished
 		unit.current_cell = step_cell
 		print(unit.current_cell)
@@ -396,6 +402,8 @@ func select_enemy_target(enemy: Node2D, player: Node2D) -> void:
 func enemy_turn() -> void:
 	enemies_moving = true
 	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if combat_manager.in_combat:
+			break
 		await move_towards_player(enemy)
 	enemies_moving = false
 
@@ -408,4 +416,5 @@ func move_towards_player(unit : Node2D) -> void:
 	if distance > unit.detection_range:
 		return
 	select_enemy_target(unit, p)
-	await unit.moved_finished
+	if unit.is_moving:
+		await unit.moved_finished

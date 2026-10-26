@@ -13,15 +13,22 @@ var ID : StringName
 @onready var audio_manager : Node = $"../../../../AudioStreamManager"
 @onready var save_manager : Node = $"../../../../SaveManager"
 
+# Map related variables
 var current_cell: Vector2i
+var is_moving : bool = false
+var is_choosing_tile : bool = false
+signal moved_finished
+var facing_left: bool = false
+@export var movement_speed: int = 1
+@export var detection_range: int = 3
 
 const ANIM_DURATIONS: Dictionary = {
-	"Attack_1": 1.4,
-	"Attack_2": 1.4,
+	"Attack1": 1.2,
+	"Attack2": 1.2,
 	"Death":   3,
-	"Defend":    1.4,
-	"Hurt":    1.4,
-	"Idle": 1.4 
+	"Defend":    1.2,
+	"Hurt":    1.2,
+	"Idle": 1.2
 }
 
 func get_anim_duration(anim_name: String) -> float:

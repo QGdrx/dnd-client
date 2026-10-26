@@ -21,16 +21,16 @@ signal moved_finished
 var facing_left: bool = false
 
 const ANIM_DURATIONS: Dictionary = {
-	"Attack1": 0.5,
-	"Attack2": 0.28,
-	"Attack3": 0.4,
-	"Death":   2,
-	"Defend":  0.45,
-	"Hurt":    0.35,
-	"Idle":    1,
-	"Jump":    0.5,
-	"Run":     1.2,
-	"Walk":    1.2,
+	"Attack1": 0.75,
+	"Attack2": 0.45,
+	"Attack3": 0.6,
+	"Death":   3.5,
+	"Defend":  0.7,
+	"Hurt":    0.55,
+	"Idle":    1.5,
+	"Jump":    0.75,
+	"Run":     1.6,
+	"Walk":    1.6,
 }
 
 func get_anim_duration(anim_name: String) -> float:

@@ -21,6 +21,8 @@ var sword_block : Array[AudioStream] = [preload("res://sfx/CorruptedKnight/Sword
 	preload("res://sfx/CorruptedKnight/Sword_Block_2.mp3"),
 	preload("res://sfx/CorruptedKnight/Sword_Block_3.mp3")]
 
+var secret_music : AudioStream = preload("res://sfx/Door/Back To The Future Twinkle Chime.mp3")
+var stone_door_opening : AudioStream = preload("res://sfx/Door/Stone Door Opening.mp3")
 
 func _ready():
 	self.volume_db -= 5
@@ -58,4 +60,11 @@ func play_wolf_scared() -> void:
 func play_sword_block() -> void:
 	self.stream = sword_block[randi_range(0, sword_block.size() - 1)]
 	self.pitch_scale = randf_range(0.85, 1.15)
+	self.play()
+
+func play_stone_door() -> void:
+	self.stream = secret_music
+	self.play()
+	await self.finished
+	self.stream = stone_door_opening
 	self.play()

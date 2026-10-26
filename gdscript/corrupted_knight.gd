@@ -4,7 +4,7 @@ extends Node2D
 var ID : StringName
 @export var max_HP : int = 50
 @export var current_HP : int = 35
-@export var Bonus_Attack : int = 12
+@export var Bonus_Attack : int = 112
 @export var Armor_Class : int = 11
 
 # Map related variables
@@ -24,11 +24,11 @@ var facing_left: bool = false
 
 
 const ANIM_DURATIONS: Dictionary = {
-	"Attack_1": 0.9,
-	"Attack_2": 0.9,
-	"Special_Attack": 1.7,
-	"Death":   2.4,
-	"Defend":    0.4,
+	"Attack1": 0.65,
+	"Attack2": 0.75,
+	"Attack3": 1.15,
+	"Death":   3,
+	"Defend":    0.5,
 	"Dodge":    0.8,
 	"Idle":    1.2,
 	"Walk":    1.2,
@@ -59,7 +59,4 @@ func play_attack_sound() -> void:
 
 func play_defend_sound() -> void:
 	audio_manager.play_sword_block()
-	pass
-
-func move_towards_player() -> void:
 	pass

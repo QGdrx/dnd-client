@@ -23,6 +23,7 @@ config/icon="res://assets/icon.svg"
 
 NarratorTTS="*uid://da1mcmnunlnt7"
 NarratorLLM="*uid://eiec87qijw6y"
+NarratorEvents="*uid://cxyy4pj1abvsb"
 
 [display]
 

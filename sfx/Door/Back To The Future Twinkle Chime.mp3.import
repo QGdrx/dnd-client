@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d31kagubhnlit"
+path="res://.godot/imported/Back To The Future Twinkle Chime.mp3-fb783d433298e77851c2c0da22368617.mp3str"
+
+[deps]
+
+source_file="res://sfx/Door/Back To The Future Twinkle Chime.mp3"
+dest_files=["res://.godot/imported/Back To The Future Twinkle Chime.mp3-fb783d433298e77851c2c0da22368617.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -92,10 +92,10 @@ func run_combat() -> void:
 		
 		# Phase d'Attaque
 		var attack_anim : String
-		if actor.unit.name == "Player2D" or actor.unit.name == "CorruptedKnight":
-			attack_anim = ["Attack1", "Attack2", "Attack3"][randi_range(0, 2)]
-		elif actor.unit.name == "StoneGolem" :
-			attack_anim = ["Attack1", "Attack2"][randi_range(0, 1)]
+		if actor.unit.name.begins_with("Player2D") or actor.unit.name.begins_with("CorruptedKnight"):
+			attack_anim = ["Attack1", "Attack2", "Attack3"].pick_random()
+		elif actor.unit.name.begins_with("StoneGolem"):
+			attack_anim = ["Attack1", "Attack2"].pick_random()
 		else:
 			attack_anim = "Attack"
 		
@@ -126,12 +126,14 @@ func run_combat() -> void:
 				emit_signal("combat_finished")
 				
 				if target.unit.name == "Player2D":
+					NarratorEvents.combat_ended.emit(false, actor.unit.name)
 					var cam := _find_camera(target.unit)
 					if cam :
 						show_game_over_screen(cam.global_position, cam.zoom)
 					else :
 						print ("combat_ui : no camera found after player's death")
 					return
+				NarratorEvents.combat_ended.emit(true, target.unit.name)
 				if target.unit.name == "CorruptedKnight1":
 					combat_manager.on_corrupted_knight_death()
 				if target.unit.name == "StoneGolem1":
@@ -208,12 +210,15 @@ func show_game_over_screen(cam_position: Vector2, cam_zoom: Vector2) -> void:
 	go_background.color = Color(0, 0, 0, 0.75)
 	go_background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(go_background)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	overlay.add_child(box)
+	center.add_child(box)
 	var title := Label.new()
 	title.text = "Game Over"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 32)
 	box.add_child(title)
 	var restart_button := Button.new()

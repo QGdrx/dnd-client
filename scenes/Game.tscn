@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b53gi6n28lo5j"]
 
 [ext_resource type="PackedScene" uid="uid://dnetpxdkqva5f" path="res://tilemaps/test/maps/ExteriorMapTest.tmx" id="1_400sg"]
-[ext_resource type="Script" uid="uid://cwim5w5ltxyh5" path="res://scenes/game.gd" id="1_qy1jj"]
+[ext_resource type="Script" uid="uid://cwim5w5ltxyh5" path="res://gdscript/game.gd" id="1_qy1jj"]
 [ext_resource type="PackedScene" uid="uid://h40vfyxsnto7" path="res://tilemaps/highlight_layer.tscn" id="2_s0nni"]
 [ext_resource type="PackedScene" uid="uid://cgruidoxxhwyg" path="res://scenes/player_2d.tscn" id="3_aug50"]
 [ext_resource type="PackedScene" uid="uid://p6pa7547j2w1" path="res://scenes/wolf.tscn" id="4_kiw3p"]
@@ -50,7 +50,7 @@ position = Vector2(105, 505)
 position = Vector2(288, 362)
 
 [node name="CorruptedKnight1" parent="ExteriorMapTest/Units/NPCs" unique_id=1915512690 instance=ExtResource("7_2rd6h")]
-position = Vector2(204, 703)
+position = Vector2(202, 695)
 
 [node name="Background" type="Sprite2D" parent="ExteriorMapTest" unique_id=1579640227]
 z_index = -1
