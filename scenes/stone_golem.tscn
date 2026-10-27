@@ -376,7 +376,7 @@ position = Vector2(5, -16)
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=266079657]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_vufvg")
-animation = &"Idle"
+animation = &"Attack1"
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="VisualNode/AnimatedSprite2D" unique_id=527464217]
 

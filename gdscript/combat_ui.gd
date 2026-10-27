@@ -88,7 +88,20 @@ func run_combat() -> void:
 		if actor.unit.name == "Player2D":
 			await wait_for_player_input()
 		else :
-			await get_tree().create_timer(0.8).timeout
+			await get_tree().create_timer(1).timeout
+		
+		# Hurlement du loup : aucun dégât, +2 au bonus d'attaque
+		if actor.unit.name.begins_with("Wolf") and actor.sprite != null \
+				and actor.sprite.sprite_frames.has_animation("Howl") and randf() < 0.3:
+			anim_manager.play_anim(actor.sprite, "Howl")
+			actor.unit.play_attack_howl()
+			await anim_manager.await_animation_finished(actor.sprite)
+			actor.unit.Bonus_Attack += 2
+			update_stats()
+			log_text.append_text("%s hurle et gagne +2 en attaque !" % actor.unit.name + "\n")
+			log_text.scroll_to_line(log_text.get_line_count())
+			turn += 1
+			continue
 		
 		# Phase d'Attaque
 		var attack_anim : String
@@ -108,7 +121,7 @@ func run_combat() -> void:
 		log_text.scroll_to_line(log_text.get_line_count())
 		
 		# Phase de Défense
-		if attack_roll >= target.unit.Armor_Class:
+		if attack_roll > target.unit.Armor_Class:
 			var damage = attack_roll - target.unit.Armor_Class
 			target.unit.current_HP -= damage
 			update_stats()
@@ -177,17 +190,24 @@ func update_stats() -> void:
 
 
 func showsprite(unit: Node2D, flip_sprite: bool) -> AnimatedSprite2D:
-	var src : AnimatedSprite2D = unit.get_child(0).get_node("AnimatedSprite2D")
+	var visual : Node2D = unit.get_child(0)
+	var src : AnimatedSprite2D = visual.get_node("AnimatedSprite2D")
 	if src!= null:
+		var combat_scale := 4.0
+		# Transform du sprite par rapport à la racine de l'unité (VisualNode inclus)
+		var rel : Transform2D = visual.transform * src.transform
 		var copy := AnimatedSprite2D.new()
 		copy.sprite_frames = src.sprite_frames
 		copy.animation = src.animation
 		copy.frame = src.frame
 		copy.flip_h = flip_sprite
+		copy.centered = src.centered
+		copy.offset = src.offset
 		copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		copy.set_meta("unit", unit)
 		copy.play()
-		copy.scale = Vector2(4.0, 4.0)
+		copy.position = rel.origin * combat_scale
+		copy.scale = rel.get_scale() * combat_scale
 		return copy
 	return null
 

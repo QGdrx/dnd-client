@@ -26,6 +26,10 @@ const BACK_DATA: Dictionary = {
 @onready var audio_manager : Node = $"../AudioStreamManager"
 var current_dialog: Window = null
 var prompt_label: Label
+var hint_duration : float = 10.0
+const CAVERN_1_SCENE := "res://scenes/map_cavern_1.tscn"
+var inventory_hint_shown := false
+var hint_canvas: CanvasLayer
 
 
 func _ready() -> void:
@@ -33,9 +37,11 @@ func _ready() -> void:
 		print("Interaction_manager: ERREUR: grid_manager est null, connect impossible")
 		return
 	grid_manager.interaction_triggered.connect(on_interaction_triggered)
-	_create_prompt_label()
+	create_prompt_label()
+	set_process_input(false)
 
-func _create_prompt_label() -> void:
+
+func create_prompt_label() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 50
 	add_child(canvas)
@@ -110,7 +116,7 @@ func handle_door(id: String) -> void:
 		return
 	var data: Dictionary = DOOR_DATA[id]
 	print("handle_door, target_scene: '", data["target_scene"], "'")
-	show_confirmation_dialog(data["prompt_text"], func(): grid_manager.change_map(data["target_scene"], false))
+	show_confirmation_dialog(data["prompt_text"], func(): travel_to(data["target_scene"], false))
 
 
 func handle_chest(id: String) -> void:
@@ -137,7 +143,7 @@ func handle_back(id: String) -> void:
 		return
 	var data: Dictionary = BACK_DATA[id]
 	print("handle_back, target_scene: '", data["target_scene"], "'")
-	show_confirmation_dialog(data["prompt_text"], func(): grid_manager.change_map(data["target_scene"], true))
+	show_confirmation_dialog(data["prompt_text"], func(): travel_to(data["target_scene"], true))
 
 
 func handle_end() -> void:
@@ -188,3 +194,44 @@ func close_dialog() -> void:
 	var players := get_tree().get_nodes_in_group("players")
 	if not players.is_empty():
 		refresh_prompt(players[0])
+
+
+func show_inventory_hint() -> void:
+	inventory_hint_shown = true
+	
+	hint_canvas = CanvasLayer.new()
+	hint_canvas.layer = 50
+	add_child(hint_canvas)
+	
+	var label := Label.new()
+	label.text = "Press [O] to open Inventory"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	label.offset_top += 100  # sous le prompt d'interaction (40)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 32)
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	hint_canvas.add_child(label)
+	get_tree().create_timer(hint_duration).timeout.connect(close_inventory_hint)
+	set_process_input(true)
+
+
+func close_inventory_hint() -> void:
+	set_process_input(false)
+	if hint_canvas != null:
+		hint_canvas.queue_free()
+		hint_canvas = null
+
+
+func _input(event: InputEvent) -> void:
+	if hint_canvas != null and event is InputEventKey \
+			and event.pressed and not event.echo and event.keycode == KEY_O:
+		close_inventory_hint()
+
+
+func travel_to(target_scene: String, is_back: bool) -> void:
+	grid_manager.change_map(target_scene, is_back)
+	if target_scene == CAVERN_1_SCENE and not inventory_hint_shown:
+		show_inventory_hint()

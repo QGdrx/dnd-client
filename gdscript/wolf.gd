@@ -3,8 +3,8 @@ extends Node2D
 var ID : StringName
 @export var max_HP : int = 25
 @export var current_HP : int = 25
-@export var Bonus_Attack : int = 2
-@export var Armor_Class : int = 7
+@export var Bonus_Attack : int = 0
+@export var Armor_Class : int = 6
 
 # References
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
@@ -17,6 +17,7 @@ var ID : StringName
 var current_cell: Vector2i
 var is_moving : bool = false
 var is_choosing_tile : bool = false
+@warning_ignore("unused_signal")
 signal moved_finished
 var facing_left: bool = false
 @export var movement_speed: int = 3
@@ -25,7 +26,7 @@ var facing_left: bool = false
 const ANIM_DURATIONS: Dictionary = {
 	"Attack": 0.8,
 	"Death":   2.5,
-	"Howl":    1.6,
+	"Howl":    3,
 	"Hurt":    0.6,
 	"Idle":    1.6,
 	"Walk":    1.6,
@@ -51,9 +52,13 @@ func await_animation_finished() -> void:
 
 func play_attack_sound() -> void:
 	audio_manager.play_wolf_bark()
+
+func play_attack_howl() -> void:
+	audio_manager.play_wolf_howl()
  
 func play_defend_sound() -> void:
-	audio_manager.play_wolf_scared()
+	pass
 
 func death() -> void :
+	audio_manager.play_wolf_scared()
 	save_manager.Death_List.append(ID)

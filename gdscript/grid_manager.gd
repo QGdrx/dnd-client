@@ -118,7 +118,7 @@ func change_map(new_map_scene_path: String, placeplayeratmarker: bool) -> void:
 	if new_map_scene == null:
 		push_error("grid_manager.change_map : can't charge new map %s" % new_map_scene_path)
 		return
-	NarratorEvents.map_entered.emit(false, String(new_map_scene_path))
+	NarratorEvents.map_entered.emit(item_manager.has_item("torch"), String(new_map_scene_path))
 	var saved_hp : int
 	if players != null:
 		for player in players.get_children():

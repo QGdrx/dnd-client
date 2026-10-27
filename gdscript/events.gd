@@ -7,6 +7,8 @@ signal map_entered(has_torch: bool, map_name: String)
 signal empty_chest_opened
 signal game_launch
 
+var has_narrated_launch : bool = false
+
 const DISPLAY_NAMES := {
 	"Wolf": "un loup",
 	"CorruptedKnight": "le chevalier corrompu",

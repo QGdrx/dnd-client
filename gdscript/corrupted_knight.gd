@@ -4,13 +4,14 @@ extends Node2D
 var ID : StringName
 @export var max_HP : int = 50
 @export var current_HP : int = 35
-@export var Bonus_Attack : int = 112
-@export var Armor_Class : int = 11
+@export var Bonus_Attack : int = 7
+@export var Armor_Class : int = 10
 
 # Map related variables
 var current_cell: Vector2i
 var is_moving : bool = false
 var is_choosing_tile : bool = false
+@warning_ignore("unused_signal")
 signal moved_finished
 var facing_left: bool = false
 @export var movement_speed: int = 2

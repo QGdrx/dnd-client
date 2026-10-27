@@ -12,7 +12,7 @@ const ITEM_DATA: Dictionary = {
 		"description": "Un solide bouclier en fer.",
 		"type": "equipment",
 		"slot": "armor",
-		"stat_bonuses": {"Armor_Class": 10},
+		"stat_bonuses": {"Armor_Class": 8},
 		"icon": "res://textures/Inventory/Shield_sprite.png",
 	},
 	"magic_sword": {
@@ -20,7 +20,7 @@ const ITEM_DATA: Dictionary = {
 		"description": "Une épée qui vibre d'énergie arcanique.",
 		"type": "equipment",
 		"slot": "weapon",
-		"stat_bonuses": {"Bonus_Attack": 13},
+		"stat_bonuses": {"Bonus_Attack": 8},
 		"icon": "res://textures/Inventory/Sword_sprite.png",
 	},
 	"torch": {
@@ -63,12 +63,13 @@ func _input(event: InputEvent) -> void:
 		inventory_scene = preload("res://scenes/inventory.tscn").instantiate()
 
 
-func add_item(item_id: String, quantity: int = 1) -> void:
+func add_item(item_id: String, quantity: int = 1, narrator_comment : bool = true) -> void:
 	if not ITEM_DATA.has(item_id):
 		push_error("ItemManager.add_item: id d'item inconnue '%s'" % item_id)
 		return
 	inventory[item_id] = inventory.get(item_id, 0) + quantity
-	NarratorEvents.item_picked_up.emit(false, item_id)
+	if narrator_comment :
+		NarratorEvents.item_picked_up.emit(false, item_id)
 	inventory_changed.emit()
 
 

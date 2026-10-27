@@ -3,9 +3,9 @@ extends Node2D
 # Stone Golem stats
 var ID : StringName
 @export var max_HP : int = 60
-@export var current_HP : int = 60
-@export var Bonus_Attack : int = 15
-@export var Armor_Class : int = 18
+@export var current_HP : int = 55
+@export var Bonus_Attack : int = 8
+@export var Armor_Class : int = 15
 
 # References
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
@@ -17,9 +17,10 @@ var ID : StringName
 var current_cell: Vector2i
 var is_moving : bool = false
 var is_choosing_tile : bool = false
+@warning_ignore("unused_signal")
 signal moved_finished
 var facing_left: bool = false
-@export var movement_speed: int = 1
+@export var movement_speed: int = 0
 @export var detection_range: int = 3
 
 const ANIM_DURATIONS: Dictionary = {

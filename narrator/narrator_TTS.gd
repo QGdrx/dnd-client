@@ -30,13 +30,13 @@ const VOICE_REFERENCE_SOURCE_2 := "res://narrator/voice_reference_fr_15s_2.wav"
 
 # --- Adresse du programme Python ---
 const TTS_HOST := "127.0.0.1"
-const TTS_PORT_NUMBER := 8123
+const TTS_PORT_NUMBER := 8124
 const STREAM_PATH := "/tts_stream"  # la fonction du serveur qui renvoie l'audio par morceaux
 const HEALTH_RETRY_DELAY: float = 1.0  # secondes entre deux vérifications du serveur
 const TTS_RETRY_DELAY: float = 1.0     # secondes avant de réessayer une phrase qui a échoué
 
 # --- Lecture des données ---
-const PREBUFFER_S: float = 0.5         # secondes d'audio à avoir reçu dans le tampons suivant avant de commencer à jouer
+const PREBUFFER_S: float = 0.25         # secondes d'audio à avoir reçu dans le tampons suivant avant de commencer à jouer
 const GENERATOR_BUFFER_S: float = 1.0  # taille du tampon du lecteur audio, en secondes
 const DRAIN_GRACE_MS: int = 100        # attente à la fin pour ne pas couper les derniers sons
 const MAX_CHUNK_READS_PER_FRAME: int = 8
@@ -496,14 +496,14 @@ func stream_failed(reason: String) -> void:
 # Un préchauffage raté est simplement abandonné
 func fail_current_and_retry(reason: String) -> void:
 	push_error("[narrator_TTS.gd] [fail_current_and_retry()] : " + reason)
-	if is_warmup():
-		busy = false
-		process_queue_and_request()
-		return
-	pending_queue.push_front(current_item)
+	if not is_warmup():
+		pending_queue.push_front(current_item)
 	busy = false
+	is_ready = false
+	server_launch_attempted = false  # autorise on_health_response() à relancer Python s'il est mort
 	await get_tree().create_timer(TTS_RETRY_DELAY).timeout
-	process_queue_and_request()
+	check_server_ready()
+
 
 # 8) FERMETURE DU JEU
 func _notification(notif: int) -> void:

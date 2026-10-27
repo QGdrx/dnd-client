@@ -33,7 +33,11 @@ y_sort_enabled = true
 
 [node name="Wolf3" parent="Units/NPCs" index="0" unique_id=401233365 instance=ExtResource("4_mc120")]
 y_sort_enabled = true
-position = Vector2(592, 351)
+position = Vector2(561, 359)
+
+[node name="Wolf4" parent="Units/NPCs" index="1" unique_id=1843763194 instance=ExtResource("4_mc120")]
+y_sort_enabled = true
+position = Vector2(611, 328)
 
 [node name="CanvasModulate" type="CanvasModulate" parent="." index="10" unique_id=1084695758]
 color = Color(0.19434938, 0.19434923, 0.19434926, 1)

@@ -387,7 +387,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Death",
-"speed": 6.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -548,7 +548,7 @@ position = Vector2(0, -4)
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=843665031]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_52lhp")
-animation = &"Walk"
+animation = &"Death"
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="VisualNode/AnimatedSprite2D" unique_id=722728297]
 

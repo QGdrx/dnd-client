@@ -64,10 +64,6 @@ func add_to_death_list(unit : StringName) -> void :
 func on_corrupted_knight_death() -> void :
 	interaction_manager.show_message_dialog("Vous récupérez l'épée du chevalier !")
 	item_manager.add_item("magic_sword")
-	item_manager.add_item("torch")
-	item_manager.add_item("key_bronze")
-	item_manager.add_item("key_silver")
-	item_manager.add_item("key_gold")
 
 
 func on_golem_death() -> void :

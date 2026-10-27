@@ -9,14 +9,15 @@ extends Node2D
 # Player stats
 @export var max_HP : int = 50
 @export var current_HP : int = 50
-@export var Bonus_Attack : int = 310
-@export var Armor_Class : int = 12
+@export var Bonus_Attack : int = 2
+@export var Armor_Class : int = 11
 @export var movement_speed : int = 3
 
 # Map related variables
 var current_cell: Vector2i
 var is_moving : bool = false
 var is_choosing_tile : bool = false
+@warning_ignore("unused_signal")
 signal moved_finished
 var facing_left: bool = false
 

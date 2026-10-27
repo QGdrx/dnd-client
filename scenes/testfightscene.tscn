@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dil8ybjipk6u0"]
 
-[ext_resource type="Texture2D" uid="uid://drsvdnoeoi46" path="res://textures/Combat/ForestRuins.jpg" id="1_qbk5r"]
+[ext_resource type="Texture2D" uid="uid://drsvdnoeoi46" path="res://textures/Combat/ForestRuinsBackground.jpg" id="1_qbk5r"]
 [ext_resource type="Script" uid="uid://dxuydwo8gr1bp" path="res://gdscript/combat_ui.gd" id="1_uu036"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=262955067]
@@ -66,7 +66,7 @@ custom_minimum_size = Vector2(320, 240)
 layout_mode = 2
 
 [node name="Marker2D" type="Marker2D" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/Control" unique_id=226059162]
-position = Vector2(160, 120)
+position = Vector2(160, 160)
 
 [node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=869639761]
 custom_minimum_size = Vector2(0, 40)
@@ -103,7 +103,7 @@ custom_minimum_size = Vector2(320, 240)
 layout_mode = 2
 
 [node name="Marker2D" type="Marker2D" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2/Control" unique_id=1678296464]
-position = Vector2(160, 120)
+position = Vector2(160, 160)
 
 [node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer/AspectRatioContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=1184996807]
 custom_minimum_size = Vector2(0, 40)

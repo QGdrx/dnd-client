@@ -22,6 +22,7 @@ import os
 import sys
 import threading
 import time
+import faulthandler
 
 _t0 = time.perf_counter()
 
@@ -34,7 +35,9 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOG_PATH = os.path.join(BASE_DIR, "narrator_pocket_tts_server.log")
 
-_log_file = open(LOG_PATH, "w", buffering=1, encoding="utf-8")
+if os.path.exists(LOG_PATH) and os.path.getsize(LOG_PATH) > 1_000_000:
+    os.remove(LOG_PATH)  # évite un log qui grossit sans fin
+_log_file = open(LOG_PATH, "a", buffering=1, encoding="utf-8")
 sys.stdout = _log_file
 sys.stderr = _log_file
 
@@ -68,7 +71,7 @@ for path in (VOICE_REFERENCE_PATH_1, VOICE_REFERENCE_PATH_2):
         raise FileNotFoundError(f"Echantillon de voix introuvable : {path}")
 
 print("Chargement de Pocket TTS (francais, quantise)...")
-tts_model = TTSModel.load_model(language=LANGUAGE, quantize=True)
+tts_model = TTSModel.load_model(language=LANGUAGE, quantize=True, temp=0.3)
 SAMPLE_RATE = tts_model.sample_rate
 _log_elapsed("Modele charge")
 
@@ -85,6 +88,25 @@ app = FastAPI(title="Narrateur IA - Pocket TTS")
 
 # Le modele n'est pas prevu pour generer deux phrases en meme temps
 generation_lock = threading.Lock()
+# Si une génération n'avance plus pendant STALL_S secondes (verrou jamais libéré, modèle figé...),
+# le serveur écrit dans le log ce que fait chaque thread puis s'arrête. Le jeu relance alors un serveur neuf.
+STALL_S = 20
+active_requests = set()                  # requêtes /tts_stream en attente du verrou ou en génération
+last_progress = {"t": time.monotonic()}  # dernière fois que la génération a avancé
+
+
+def _watchdog():
+    while True:
+        time.sleep(2)
+        t = last_progress["t"]
+        if active_requests and t is not None and time.monotonic() - t > STALL_S:
+            print(f"[watchdog] aucune progression depuis {STALL_S} s, arret du serveur")
+            faulthandler.dump_traceback(file=_log_file)
+            _log_file.flush()
+            os._exit(1)
+
+
+threading.Thread(target=_watchdog, daemon=True).start()
 
 
 class TTSRequest(BaseModel):
@@ -130,22 +152,32 @@ def tts_stream(req: TTSRequest):
     print(f"[stream] requete recue : {req.voice_id}, {len(req.text)} caracteres")
 
     def audio_chunks():
+        request_id = object()
+        if not active_requests:
+            last_progress["t"] = time.monotonic()  # serveur au repos : le chrono repart de maintenant
+        active_requests.add(request_id)
         n_chunks = 0
         n_samples = 0
-        with generation_lock:
-            lock_wait = time.perf_counter() - request_t0
-            if lock_wait > 0.05:
-                print(f"[stream] attente du verrou de generation : {lock_wait * 1000:.0f} ms")
-            for chunk in tts_model.generate_audio_stream(voice_state, req.text):
-                pcm = _tensor_to_pcm16(chunk)
-                if not pcm:
-                    continue
-                n_chunks += 1
-                n_samples += len(pcm) // 2
-                if n_chunks == 1:
-                    first_ms = (time.perf_counter() - request_t0) * 1000
-                    print(f"[stream] premier morceau pret apres {first_ms:.0f} ms ({len(pcm) // 2} echantillons)")
-                yield pcm
+        try:
+            with generation_lock:
+                last_progress["t"] = time.monotonic()
+                lock_wait = time.perf_counter() - request_t0
+                if lock_wait > 0.05:
+                    print(f"[stream] attente du verrou de generation : {lock_wait * 1000:.0f} ms")
+                for chunk in tts_model.generate_audio_stream(voice_state, req.text):
+                    pcm = _tensor_to_pcm16(chunk)
+                    if not pcm:
+                        continue
+                    n_chunks += 1
+                    n_samples += len(pcm) // 2
+                    if n_chunks == 1:
+                        first_ms = (time.perf_counter() - request_t0) * 1000
+                        print(f"[stream] premier morceau pret apres {first_ms:.0f} ms ({len(pcm) // 2} echantillons)")
+                    last_progress["t"] = None  # on attend que le jeu lise le morceau : pas un blocage du serveur
+                    yield pcm
+                    last_progress["t"] = time.monotonic()
+        finally:
+            active_requests.discard(request_id)
         elapsed = time.perf_counter() - request_t0
         audio_s = n_samples / SAMPLE_RATE
         ratio = elapsed / audio_s if audio_s > 0 else 0.0

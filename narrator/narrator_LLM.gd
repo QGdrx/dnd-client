@@ -12,7 +12,7 @@ var http_tts := HTTPRequest.new()
 # --- Réglages du LLM ---
 const NUM_CTX: int = 8192
 const NUM_PREDICT: int = 80 # cap dur : garantit une réponse courte quoi qu'il arrive
-const TEMPERATURE: float = 0.65 # plus bas = moins de risque de dérive vers l'anglais
+const TEMPERATURE: float = 0.6 # plus bas = moins de risque de dérive vers l'anglais
 const REPEAT_PENALTY: float = 1.05
 const KEEP_ALIVE: String = "30m"
 

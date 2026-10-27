@@ -308,7 +308,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Death",
-"speed": 5.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -393,7 +393,7 @@ position = Vector2(0, -16)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualNode" unique_id=1910082994]
 sprite_frames = SubResource("SpriteFrames_wfxgt")
-animation = &"Attack3"
+animation = &"Attack1"
 flip_h = true
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="VisualNode/AnimatedSprite2D" unique_id=635567245]
