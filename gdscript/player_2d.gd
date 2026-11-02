@@ -8,7 +8,7 @@ extends Node2D
 
 # Player stats
 @export var max_HP : int = 50
-@export var current_HP : int = 50
+@export var current_HP : int = 20
 @export var Bonus_Attack : int = 2
 @export var Armor_Class : int = 11
 @export var movement_speed : int = 3

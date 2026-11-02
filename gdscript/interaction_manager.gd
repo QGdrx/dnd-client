@@ -47,7 +47,7 @@ func create_prompt_label() -> void:
 	add_child(canvas)
 	
 	prompt_label = Label.new()
-	prompt_label.text = "Press [I] to interact"
+	prompt_label.text = "Press [I] or [Right Click] to interact"
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	prompt_label.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
@@ -204,7 +204,7 @@ func show_inventory_hint() -> void:
 	add_child(hint_canvas)
 	
 	var label := Label.new()
-	label.text = "Press [O] to open Inventory"
+	label.text = "Press [Tab] or [MB1] to open Inventory"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
 	label.offset_top += 100  # sous le prompt d'interaction (40)

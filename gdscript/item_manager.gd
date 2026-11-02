@@ -35,6 +35,18 @@ const ITEM_DATA: Dictionary = {
 	"key_silver": {"name": "Clé en argent", "description": "Une clé en argent.", "type": "key_item", "icon": "res://textures/Inventory/Silver_key_sprite.png"},
 	"key_gold": {"name": "Clé en or", "description": "Une clé en or.", "type": "key_item", "icon": "res://textures/Inventory/Gold_key_sprite.png"},
 	"key_diamond": {"name": "Clé en diamant", "description": "Une clé en diamants.", "type": "key_item", "icon": "res://textures/Inventory/Diamond_key_sprite.png"},
+	"health_potion": {
+	"name": "Potion de vie",
+	"description": "Une potion régénérant 15 PV.",
+	"type": "consumable",
+	"icon": "res://textures/Inventory/Health_potion.png"
+	},
+	"empty_potion": {
+	"name": "Potion vide",
+	"description": "Une potion vide.",
+	"type": "key_item",
+	"icon": "res://textures/Inventory/Health_potion_empty.png"
+	},
 }
 
 # Réglages de la lumière de torche, ajustables facilement ici
@@ -57,7 +69,7 @@ func _input(event: InputEvent) -> void:
 		inventory_scene.item_manager = self
 		get_tree().root.add_child(inventory_scene)
 		await get_tree().process_frame
-	elif event.is_action_pressed("Inventory") and inventory_open == true :
+	elif event.is_action_pressed("Inventory") or event.is_action_pressed("Return") and inventory_open == true :
 		inventory_open = false
 		inventory_scene.queue_free()
 		inventory_scene = preload("res://scenes/inventory.tscn").instantiate()
@@ -72,6 +84,13 @@ func add_item(item_id: String, quantity: int = 1, narrator_comment : bool = true
 		NarratorEvents.item_picked_up.emit(false, item_id)
 	inventory_changed.emit()
 
+func remove_item(item_id: String, quantity: int = 1) -> void:
+	if not has_item(item_id, quantity):
+		return
+	inventory[item_id] -= quantity
+	if inventory[item_id] <= 0:
+		inventory.erase(item_id)
+	inventory_changed.emit()
 
 func has_item(item_id: String, quantity: int = 1) -> bool:
 	return inventory.get(item_id, 0) >= quantity
@@ -120,6 +139,28 @@ func equip_item(item_id: String) -> void:
 	item_equipped.emit(slot, item_id)
 	inventory_changed.emit()
 
+func use_item(item_id: String) -> bool:
+	if not has_item(item_id):
+		return false
+	var data: Dictionary = ITEM_DATA.get(item_id, {})
+	if data.get("type") != "consumable":
+		return false
+	var player := get_player()
+	if player == null:
+		return false
+	match item_id:
+		"health_potion":
+			if player.current_HP >= player.max_HP:
+				return false
+			player.current_HP = min(player.current_HP + 15, player.max_HP)
+			
+			var combat_ui = get_tree().get_first_node_in_group("combat_ui")
+			if combat_ui != null:
+				combat_ui.update_stats()
+		_:
+			return false
+	remove_item(item_id)
+	return true
 
 func unequip_slot(slot: String) -> void:
 	if not equipped.has(slot):

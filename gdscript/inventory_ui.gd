@@ -111,17 +111,22 @@ func update_info_label() -> void:
 		text += "\n[color=88ff88][b]Équipé[/b][/color]" if status["is_equipped"] else "\n[color=cccccc]Non équipé[/color]"
 	elif data.get("type") == "key_item":
 		text += "\n[color=ffcc66]Objet clé[/color]"
+	elif data.get("type") == "consumable":
+		text += "\n[color=66ccff]Consommable — Utiliser pour récupérer 15 PV[/color]"
 	
 	info_label.text = text
 
 
 func toggle_equip_selected() -> void:
-	if selected_slot >= slot_items.size():
+	if selected_slot < 0 or selected_slot >= slot_items.size():
 		return
 	var item_id: String = slot_items[selected_slot]
 	if item_id.is_empty():
 		return
 	var data: Dictionary = item_manager.get_item_data(item_id)
+	if data.get("type") == "consumable":
+		item_manager.use_item(item_id)
+		return
 	if data.get("type") != "equipment":
 		return
 	var status := get_equip_status(item_id, data)

@@ -44,6 +44,7 @@ func wait_for_player_input() -> void:
 
 
 func create_combat(_attacker: Node2D, _defender: Node2D) -> void:
+	add_to_group("combat_ui")
 	if _attacker.get_parent().get_parent().get_parent().name != "ExteriorMapTest" :
 		background.texture = cavern_background
 	else :
