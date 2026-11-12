@@ -1,4 +1,5 @@
 extends Node2D
+class_name Player2D
 
 # References
 @onready var anim_manager : Node2D = $"../../../../AnimationManager"
@@ -8,7 +9,7 @@ extends Node2D
 
 # Player stats
 @export var max_HP : int = 50
-@export var current_HP : int = 20
+@export var current_HP : int = 50
 @export var Bonus_Attack : int = 2
 @export var Armor_Class : int = 11
 @export var movement_speed : int = 3
@@ -81,3 +82,16 @@ func play_attack_sound() -> void:
 func play_defend_sound() -> void:
 	audio_manager.play_shield_impact()
 	pass
+
+
+# Ajouté pour le multijoueur
+var network_peer_id: int = 1
+var is_local_player: bool = true
+var can_control_turn: bool = true
+var network_action_pending: bool = false
+
+
+func m_set_network_control(enabled: bool, peer_id: int) -> void:
+	network_peer_id = peer_id
+	can_control_turn = enabled
+	set_process_input(not Net.is_online())

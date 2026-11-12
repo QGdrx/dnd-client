@@ -98,6 +98,8 @@ signal narrator_server_ready
 
 # 3) DÉMARRAGE ET PROGRAMME PYTHON
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--no-narrator"):
+		return
 	process_mode = Node.PROCESS_MODE_ALWAYS  # obligatoire pour que le narrateur continue de parler même si le jeu est en pause
 	add_child(http_health)
 	narrator_audio_player = AudioStreamPlayer.new()
@@ -180,11 +182,11 @@ func copy_file_locally(source_path: String, dest_path: String) -> bool:
 #   voice_id     : "voice1" ou "voice2"
 #   _language_id : inutilisé pour l'instant, gardé pour ne pas casser les anciens appels
 #   timing       : mesures envoyées par NarratorLLM (pour calculer "évènement -> son")
-func speak(text: String, voice_id: String = "voice1", _language_id: String = "fr", timing: Dictionary = {}) -> void:
-	pending_queue.append({
-		"text": text, "voice_id": voice_id,
-		"timing": timing, "queued_ms": Time.get_ticks_msec(),
-	})
+func speak(text: String, voice_id: String = "voice2", _language_id: String = "fr", timing: Dictionary = {}) -> void:
+	if Net.mode == Net.Mode.CLIENT:
+		print("[Narrateur multi] Lecture locale refusée : l'audio doit venir du serveur.")
+		return
+	pending_queue.append({"text": text, "voice_id": voice_id, "timing": timing, "queued_ms": Time.get_ticks_msec()})
 	if not is_ready:
 		print("[narrator_TTS.gd] [speak()] : serveur pas encore prêt, message ", text, " mis en attente.")
 	process_queue_and_request()
@@ -334,6 +336,7 @@ func on_response_headers() -> void:
 			stream_sample_rate = int(headers[key])
 	stream_state = StreamState.STREAMING
 	print("[narrator_TTS.gd] [on_response_headers()] en-têtes reçus après %d ms (code %d, %d Hz)" % [headers_ms, code, stream_sample_rate])
+	m_broadcast_audio_start()
 
 
 # Un morceau d'audio vient d'arriver sous forme d'octets, on le convertit en frames audio et on l'ajoute à stream_pending
@@ -356,6 +359,7 @@ func on_audio_chunk(chunk: PackedByteArray) -> void:
 	stream_frames_total += frame_count
 	if is_warmup():
 		return
+	m_broadcast_audio_bytes(data.slice(0, usable_data))
 
 	# Chaque paire d'octets est un entier entre -32768 et 32767
 	# Godot attend un nombre entre -1 et 1 donc on divise par 32768. La voix est mono donc on met la même valeur à gauche et à droite
@@ -376,6 +380,7 @@ func on_http_finished() -> void:
 	stream_end_ms = Time.get_ticks_msec() - request_start_ms
 	stream_audio_s = float(stream_frames_total) / float(stream_sample_rate)
 	var realtime_factor: float = float(stream_end_ms) / 1000.0 / stream_audio_s if stream_audio_s > 0.0 else 0.0
+	m_broadcast_audio_end()
 	if is_warmup():
 		print("[narrator_TTS.gd] [on_http_finished()] %s prête : premier morceau %d ms, flux complet %d ms" % [
 			current_item["voice_id"], stream_first_chunk_ms, stream_end_ms])
@@ -517,3 +522,109 @@ func kill_server() -> void:
 	if pid > 0 and OS.is_process_running(pid):
 		OS.kill(pid)
 		print("[narrator_TTS.gd] [kill_server()] : serveur Pocket TTS arrêté (PID %d)." % pid)
+
+
+# Ajouté pour le multijoueur
+var m_multiplayer_server_enabled: bool = false
+var m_multiplayer_client_enabled: bool = false
+
+var m_audio_stream_id: int = 0
+var m_remote_stream_id: int = -1
+var m_remote_sample_rate: int = 24000
+var m_remote_audio_data: PackedByteArray = PackedByteArray()
+
+
+func m_setup_multiplayer_server() -> void:
+	if Net.mode != Net.Mode.SERVER:
+		return
+	m_multiplayer_server_enabled = true
+	print("[Narrateur TTS multi] Le serveur diffusera l'audio généré.")
+
+# Ajouté pour le multijoueur
+func m_setup_multiplayer_client() -> void:
+	if Net.mode != Net.Mode.CLIENT:
+		return
+	if m_multiplayer_client_enabled:
+		return
+	m_multiplayer_client_enabled = true
+	if not is_instance_valid(narrator_audio_player):
+		narrator_audio_player = AudioStreamPlayer.new()
+		narrator_audio_player.name = "NarratorAudioPlayer"
+		add_child(narrator_audio_player)
+	if not Net.message_received.is_connected(m_on_network_message):
+		Net.message_received.connect(m_on_network_message)
+	print("[Narrateur TTS multi] Client prêt à recevoir l'audio.")
+
+# Ajouté pour le multijoueur
+func m_broadcast_audio_start() -> void:
+	if Net.mode != Net.Mode.SERVER:
+		return
+	if not m_multiplayer_server_enabled or is_warmup():
+		return
+	m_audio_stream_id += 1
+	Net.send("narrator_audio_start", { "id": m_audio_stream_id, "sample_rate": stream_sample_rate})
+
+
+# Ajouté pour le multijoueur
+func m_broadcast_audio_bytes(bytes: PackedByteArray) -> void:
+	if Net.mode != Net.Mode.SERVER:
+		return
+	if not m_multiplayer_server_enabled or is_warmup():
+		return
+	const CHUNK_SIZE: int = 8192
+	for offset in range(0, bytes.size(), CHUNK_SIZE):
+		var end_offset: int = mini(offset + CHUNK_SIZE, bytes.size())
+		var chunk: PackedByteArray = bytes.slice(offset, end_offset)
+		Net.send("narrator_audio_chunk", { "id": m_audio_stream_id, "bytes": chunk})
+
+
+# Ajouté pour le multijoueur
+func m_broadcast_audio_end() -> void:
+	if Net.mode != Net.Mode.SERVER:
+		return
+	if not m_multiplayer_server_enabled or is_warmup():
+		return
+	Net.send("narrator_audio_end", { "id": m_audio_stream_id})
+
+
+# Ajouté pour le multijoueur
+func m_on_network_message(message_type: String, data: Variant, _sender_id: int) -> void:
+	if Net.mode != Net.Mode.CLIENT:
+		return
+	if not m_multiplayer_client_enabled:
+		return
+	if not data is Dictionary:
+		return
+	match message_type:
+		"narrator_audio_start":
+			m_remote_stream_id = int(data.get("id", -1))
+			m_remote_sample_rate = int(data.get("sample_rate", 24000))
+			m_remote_audio_data = PackedByteArray()
+			if is_instance_valid(narrator_audio_player):
+				narrator_audio_player.stop()
+		"narrator_audio_chunk":
+			if int(data.get("id", -1)) != m_remote_stream_id:
+				return
+			var chunk: Variant = data.get("bytes", PackedByteArray())
+			if chunk is PackedByteArray:
+				m_remote_audio_data.append_array(chunk)
+		"narrator_audio_end":
+			if int(data.get("id", -1)) != m_remote_stream_id:
+				return
+			m_play_received_audio()
+
+
+# Ajouté pour le multijoueur
+func m_play_received_audio() -> void:
+	if m_remote_audio_data.is_empty():
+		return
+	if not is_instance_valid(narrator_audio_player):
+		return
+	var audio := AudioStreamWAV.new()
+	audio.format = AudioStreamWAV.FORMAT_16_BITS
+	audio.mix_rate = m_remote_sample_rate
+	audio.stereo = false
+	audio.data = m_remote_audio_data
+	narrator_audio_player.stream = audio
+	narrator_audio_player.play()
+	m_remote_audio_data = PackedByteArray()

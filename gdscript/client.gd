@@ -8,6 +8,7 @@ var mbloc=preload("res://assets/bloc02.obj")
 var mcase=preload("res://assets/case00.obj")
 var mpion=preload("res://assets/pion00.obj")
 var map = preload("res://scenes/Game.tscn").instantiate()
+var server = preload("res://scenes/server.tscn").instantiate()
 var pl:Array
 var peerTCP := StreamPeerTCP.new()
 
@@ -21,7 +22,8 @@ func _ready() -> void:
 	localid=1
 	pl=[null,null,null,null]
 	#create_tile(0,4)
-	setup_network_for_client()
+	# La connexion est déclenchée par le bouton Connect, pas au démarrage.
+	# Cela permet aussi au bouton Server de démarrer Net dans ce processus.
 	
 	#var err = peerTCP.connect_to_host("127.0.0.1", 5000)
 	#print("connect:", err)
@@ -33,7 +35,7 @@ func _ready() -> void:
 	# Configuration et connexion unique
 	#serial.set_port("/dev/ttyACM0")  # Ajustez selon votre système
 	#serial.set_baud_rate(9600)
-	serial.set_port("COM6")
+	serial.set_port("COM7")
 	print("Connecté sur COM6")
 	serial.set_baud_rate(9600)
 	serial.set_timeout(1000)
@@ -42,13 +44,17 @@ func _ready() -> void:
 
 # ---------- Setup server or client ----------
 func setup_network_for_client():
-	var peer := ENetMultiplayerPeer.new()
-	
-	peer.create_client("192.168.1.190", 55556)
-	
-	multiplayer.multiplayer_peer = peer
-	multiplayer.peer_connected.connect(peer_connected_callback)
-	multiplayer.peer_packet.connect(received_message_callback)
+	# Utilise le singleton Net partagé avec le jeu 2D. Ne crée pas un second
+	# MultiplayerPeer ici, sinon il remplacerait la connexion utilisée par Net.
+	if Net.mode != Net.Mode.SOLO:
+		return
+	var ip := "127.0.0.1" # Test sur le même PC ; remplacer par l’IP du serveur pour un test LAN.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ip="):
+			ip = arg.get_slice("=", 1)
+	var err := Net.join_server(ip, Net.DEFAULT_PORT)
+	if err != OK:
+		push_warning("Client : connexion réseau non démarrée (code %d). Le jeu pourra être lancé en solo." % err)
 	
 # ---------- Network signal callbacks ----------
 func received_message_callback(serverid: int, packet: PackedByteArray):
@@ -128,12 +134,15 @@ func create_pion(pz:int,px:int,v:int):
 	pl[v]=mi
 	
 func _on_button_connect_pressed() -> void:
-	var msg = "H%d" % localid
-	send_to_server(msg)
-	#$button_connrct.hide()
+	if Net.mode == Net.Mode.SOLO:
+		setup_network_for_client()
+	else:
+		Net.send("hello", {"name": "legacy-client"})
 
-func send_to_server(msg:String):
-	multiplayer.send_bytes(msg.to_utf8_buffer())
+func send_to_server(msg: String) -> void:
+	# Les boutons de déplacement appartiennent à l'ancien prototype 3D ; ils
+	# passent maintenant par Net et ne remplacent plus le peer ENet du jeu.
+	Net.send_to_server("legacy_message", {"message": msg})
 
 func _on_button_right_pressed() -> void:
 	var msg = "m%d1" % localid
@@ -170,13 +179,13 @@ func _on_button_pressed() -> void:
 
 
 func _on_button_pico_2w_off_pressed() -> void:
-	serial.writeline("off")
+	serial.writeline("-")
 	pass
 
 
 func _on_button_pico_2w_clignote_pressed() -> void:
 	#OS.execute("C:/Users/quent/AppData/Local/Microsoft/WindowsApps/python.exe",["C:/Users/quent/Documents/Travail/Stage5a/Pico 2w/Godot_communication/send_pico_clignote.py"])
-	serial.writeline("o")
+	serial.writeline("+")
 	pass
 
 
@@ -220,4 +229,10 @@ func _on_button_getplayerhealth_pressed() -> void:
 func _on_button_change_scene_pressed() -> void:
 	get_tree().root.add_child(map)
 	get_tree().current_scene = map
+	queue_free()
+
+
+func _on_button_server_pressed() -> void:
+	get_tree().root.add_child(server)
+	get_tree().current_scene = server
 	queue_free()

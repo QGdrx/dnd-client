@@ -127,6 +127,10 @@ func on_warmup_completed(result: int, response_code: int, _headers: PackedString
 
 
 func _ready() -> void:
+	if not Net.message_received.is_connected(m_on_narrator_network_message):
+		Net.message_received.connect(m_on_narrator_network_message)
+	if OS.get_cmdline_user_args().has("--no-narrator"):
+		return
 	http_tts.request_completed.connect(on_request_completed)
 	http_tts.timeout = 60.0 # Temps maximum avec que la requête échoue
 	http_warmup.request_completed.connect(on_warmup_completed)
@@ -188,9 +192,16 @@ func on_request_completed(result: int, response_code: int, _headers: PackedStrin
 
 ## Met un message en file d'attente
 func ask(message: String) -> void:
+	if Net.mode == Net.Mode.CLIENT:
+		print("[Narrateur multi] Génération locale refusée : le client doit demander au serveur.")
+		return
+	if Net.is_online() and not m_multiplayer_server_enabled:
+		print("[Narrateur multi] Génération refusée : narrateur serveur non initialisé.")
+		return
 	pending_queue.append(message)
 	pending_ask_ms.append(Time.get_ticks_msec())
 	process_queue_and_request()
+
 
 
 ## Traite le prochain message en attente et l'envoie au TTS
@@ -231,3 +242,66 @@ func process_queue_and_request() -> void:
 # Si jamais on veut supprimer les anciens messages pour optimiser un jour (ou pour d'autres raisons)
 func delete_messages() -> void:
 	pass
+
+
+
+# Ajouté pour le multijoueur
+var m_multiplayer_server_enabled: bool = false
+var m_narrator_owner_peer_id: int = 0
+
+
+func m_setup_multiplayer_server() -> void:
+	if Net.mode != Net.Mode.SERVER:
+		return
+	if not Net.server_message_received.is_connected(m_on_client_narrator_request):
+		Net.server_message_received.connect(m_on_client_narrator_request)
+	if not Net.client_connected.is_connected(m_on_narrator_client_connected):
+		Net.client_connected.connect(m_on_narrator_client_connected)
+	if not Net.client_disconnected.is_connected(m_on_narrator_client_disconnected):
+		Net.client_disconnected.connect(m_on_narrator_client_disconnected)
+	m_multiplayer_server_enabled = true
+
+
+func m_on_narrator_client_connected(peer_id: int) -> void:
+	if m_narrator_owner_peer_id == 0:
+		m_narrator_owner_peer_id = peer_id
+		print("[Narrateur multi] Client autorisé : %d" % peer_id)
+
+
+func m_on_narrator_client_disconnected(peer_id: int) -> void:
+	if peer_id != m_narrator_owner_peer_id:
+		return
+	m_narrator_owner_peer_id = 0
+	print("[Narrateur multi] Le client autorisé s'est déconnecté.")
+
+
+func m_on_client_narrator_request(sender_id: int, message_type: String, data: Dictionary) -> void:
+	if not m_multiplayer_server_enabled:
+		return
+	if message_type != "narrator_request":
+		return
+	if sender_id != m_narrator_owner_peer_id:
+		print("[Narrateur multi] Demande ignorée : client %d non autorisé." % sender_id)
+		return
+	var message := String(data.get("message", "")).strip_edges()
+	if message.is_empty():
+		return
+	print("[Narrateur multi] Demande acceptée du client %d." % sender_id)
+	ask(message)
+
+
+
+func m_broadcast_narrator_owner() -> void:
+	if Net.mode != Net.Mode.SERVER:
+		return
+	Net.send("narrator_owner", {"peer_id": m_narrator_owner_peer_id})
+	print("[Narrateur multi] Seul le client %d peut demander une narration." % m_narrator_owner_peer_id)
+
+
+func m_on_narrator_network_message(message_type: String, data: Dictionary, _sender_id: int) -> void:
+	if message_type != "narrator_owner":
+		return
+	m_narrator_owner_peer_id = int(data.get("peer_id", 0))
+	print("[Narrateur multi] Mon autorisation de narration : %s" % (
+		"oui" if m_narrator_owner_peer_id == Net.my_id else "non"
+	))

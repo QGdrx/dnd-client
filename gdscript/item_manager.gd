@@ -1,3 +1,4 @@
+
 extends Node
 
 signal inventory_changed
@@ -36,16 +37,16 @@ const ITEM_DATA: Dictionary = {
 	"key_gold": {"name": "Clé en or", "description": "Une clé en or.", "type": "key_item", "icon": "res://textures/Inventory/Gold_key_sprite.png"},
 	"key_diamond": {"name": "Clé en diamant", "description": "Une clé en diamants.", "type": "key_item", "icon": "res://textures/Inventory/Diamond_key_sprite.png"},
 	"health_potion": {
-	"name": "Potion de vie",
-	"description": "Une potion régénérant 15 PV.",
-	"type": "consumable",
-	"icon": "res://textures/Inventory/Health_potion.png"
+		"name": "Potion de vie",
+		"description": "Une potion régénérant 15 PV.",
+		"type": "consumable",
+		"icon": "res://textures/Inventory/Health_potion.png"
 	},
 	"empty_potion": {
-	"name": "Potion vide",
-	"description": "Une potion vide.",
-	"type": "key_item",
-	"icon": "res://textures/Inventory/Health_potion_empty.png"
+		"name": "Potion vide",
+		"description": "Une potion vide.",
+		"type": "key_item",
+		"icon": "res://textures/Inventory/Health_potion_empty.png"
 	},
 }
 
@@ -64,12 +65,14 @@ var inventory_scene := preload("res://scenes/inventory.tscn").instantiate()
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("Inventory") and inventory_open == false :
+	if event.is_action_pressed("Inventory") and not inventory_open:
+		if not m_can_use_inventory():
+			return
 		inventory_open = true
 		inventory_scene.item_manager = self
 		get_tree().root.add_child(inventory_scene)
 		await get_tree().process_frame
-	elif event.is_action_pressed("Inventory") or event.is_action_pressed("Return") and inventory_open == true :
+	elif (event.is_action_pressed("Inventory") or event.is_action_pressed("Return")) and inventory_open:
 		inventory_open = false
 		inventory_scene.queue_free()
 		inventory_scene = preload("res://scenes/inventory.tscn").instantiate()
@@ -265,3 +268,172 @@ func update_background_visibility(active: bool) -> void:
 	else:
 		var c = canvas_mod.color
 		background.self_modulate = Color(1.0 / max(c.r, 0.05), 1.0 / max(c.g, 0.05), 1.0 / max(c.b, 0.05), 1.0)
+
+
+# Ajouté pour le multijoueur
+var m_applying_network_action: bool = false
+
+# Ajouté pour le multijoueur
+func _enter_tree() -> void:
+	call_deferred("m_connect_network_signals")
+
+# Ajouté pour le multijoueur
+func m_connect_network_signals() -> void:
+	if not Net.message_received.is_connected(m_on_network_message):
+		Net.message_received.connect(m_on_network_message)
+	if not Net.connected_to_server.is_connected(m_on_connected_to_server):
+		Net.connected_to_server.connect(m_on_connected_to_server)
+	if not item_equipped.is_connected(m_on_item_equipped):
+		item_equipped.connect(m_on_item_equipped)
+	if Net.mode == Net.Mode.CLIENT:
+		Net.send_to_server("inventory_state_request", {})
+	if not item_unequipped.is_connected(m_on_item_unequipped):
+		item_unequipped.connect(m_on_item_unequipped)
+
+
+func m_on_item_equipped(slot: String, item_id: String) -> void:
+	if m_applying_network_action or not Net.is_online():
+		return
+	var data: Dictionary = ITEM_DATA.get(item_id, {})
+	if data.get("type") != "equipment" or String(data.get("slot", "")) != slot:
+		return
+	m_request_inventory_action("equip", item_id)
+
+func m_on_connected_to_server() -> void:
+	if Net.mode == Net.Mode.CLIENT:
+		Net.send_to_server("inventory_state_request", {})
+
+# Ajouté pour le multijoueur
+func m_can_use_inventory() -> bool:
+	if not Net.is_online():
+		return true
+	var manager := get_tree().root.find_child("MultiplayerManager", true, false)
+	if manager == null or not manager.has_method("m_can_use_inventory"):
+		push_warning("ItemManager : MultiplayerManager introuvable.")
+		return false
+	return manager.m_can_use_inventory()
+
+func m_request_inventory_action(
+	action: String,
+	item_id: String = "",
+	slot: String = "",
+	extra_data: Dictionary = {}
+) -> void:
+	if not Net.is_online():
+		m_apply_network_inventory_action({
+			"action": action,
+			"item_id": item_id,
+			"slot": slot,
+			"extra_data": extra_data
+		})
+		return
+
+	if Net.mode != Net.Mode.CLIENT:
+		return
+
+	if not m_can_use_inventory():
+		return
+
+	Net.send_to_server("inventory_action_request", {
+		"action": action,
+		"item_id": item_id,
+		"slot": slot,
+		"extra_data": extra_data
+	})
+
+# Ajouté pour le multijoueur
+func m_on_network_message(type: String, data: Dictionary, _sender: int) -> void:
+	match type:
+		"inventory_action_apply":
+			m_apply_network_inventory_action(data)
+		"inventory_state":
+			m_apply_inventory_snapshot(data.get("inventory", {}), data.get("equipped", {}), data.get("opened_chests", []), int(data.get("current_HP", -1)))
+
+# Ajouté pour le multijoueur
+func m_apply_network_inventory_action(data: Dictionary) -> void:
+	var action := String(data.get("action", ""))
+	var item_id := String(data.get("item_id", ""))
+	var slot := String(data.get("slot", ""))
+	var extra_data: Dictionary = data.get("extra_data", {})
+	var sender_peer_id := int(data.get("sender_peer_id", -1))
+	m_applying_network_action = true
+	match action:
+		"use":
+			if not Net.is_online() or sender_peer_id == Net.my_id:
+				if has_item(item_id):
+					use_item(item_id)
+		"equip":
+			if has_item(item_id):
+				var item_data: Dictionary = ITEM_DATA.get(item_id, {})
+				var item_slot := String(item_data.get("slot", ""))
+				if not item_slot.is_empty() and equipped.get(item_slot, "") != item_id:
+					equip_item(item_id)
+		"unequip":
+			if equipped.has(slot):
+				unequip_slot(slot)
+		"open_chest":
+			var chest_id := String(extra_data.get("chest_id", ""))
+			if not chest_id.is_empty() and not is_chest_opened(chest_id):
+				mark_chest_opened(chest_id)
+				var chest_item_id := String(extra_data.get("item_id", ""))
+				if not chest_item_id.is_empty():
+					add_item(chest_item_id, 1, false)
+	m_applying_network_action = false
+	if Net.mode == Net.Mode.CLIENT and sender_peer_id == Net.my_id:
+		m_send_inventory_state()
+
+# Ajouté pour le multijoueur
+func m_send_inventory_state() -> void:
+	if Net.mode != Net.Mode.CLIENT:
+		return
+	var player := get_player()
+	var current_hp := -1
+	if player != null:
+		current_hp = player.current_HP
+	Net.send("inventory_state", {"inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true), "opened_chests": opened_chests.duplicate(true), "current_HP": current_hp})
+
+
+
+# Ajouté pour le multijoueur
+func m_apply_inventory_snapshot(new_inventory: Dictionary, new_equipped: Dictionary, new_opened_chests: Array, new_current_hp: int = -1) -> void:
+	var player := get_player()
+	var previous_equipped: Dictionary = equipped.duplicate(true)
+	if player != null:
+		for slot in previous_equipped:
+			var old_item := String(previous_equipped[slot])
+			if new_equipped.get(slot, "") != old_item:
+				remove_bonuses(old_item)
+	inventory = new_inventory.duplicate(true)
+	equipped = new_equipped.duplicate(true)
+	opened_chests.clear()
+	for chest_id in new_opened_chests:
+		opened_chests.append(String(chest_id))
+	if player != null:
+		for slot in equipped:
+			var new_item := String(equipped[slot])
+			if previous_equipped.get(slot, "") != new_item:
+				apply_bonuses(new_item)
+		if new_current_hp >= 0:
+			player.current_HP = min(new_current_hp, player.max_HP)
+		if not equipped.has("light"):
+			update_background_visibility(false)
+	var combat_ui = get_tree().get_first_node_in_group("combat_ui")
+	if combat_ui != null:
+		combat_ui.update_stats()
+	inventory_changed.emit()
+
+
+# Ajouté pour le multijoueur
+func m_close_inventory_if_needed() -> void:
+	inventory_open = false
+
+	if inventory_scene != null and is_instance_valid(inventory_scene):
+		inventory_scene.queue_free()
+
+	inventory_scene = preload("res://scenes/inventory.tscn").instantiate()
+
+# Ajouté pour le multijoueur
+func m_on_item_unequipped(slot: String) -> void:
+	if m_applying_network_action or not Net.is_online():
+		return
+	m_request_inventory_action("unequip", "", slot)

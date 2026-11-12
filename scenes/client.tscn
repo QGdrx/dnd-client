@@ -90,6 +90,15 @@ offset_bottom = 256.0
 text = "Chance Scene
 "
 
+[node name="button_server" type="Button" parent="." unique_id=1487713383]
+offset_left = 425.5
+offset_top = 225.0
+offset_right = 540.50024
+offset_bottom = 256.0
+text = "Server
+
+"
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=542919448]
 transform = Transform3D(1, 0, 0, 0, 0.792023, 0.610491, 0, -0.610491, 0.792023, 0, 14, 7)
 script = ExtResource("2_4tr0r")
@@ -108,3 +117,4 @@ transform = Transform3D(1, 0, 0, 0, -0.120605, 0.992701, 0, -0.992701, -0.120605
 [connection signal="pressed" from="button_pico2w_test" to="." method="_on_button_pico_2w_test_pressed"]
 [connection signal="pressed" from="button_getplayerhealth" to="." method="_on_button_getplayerhealth_pressed"]
 [connection signal="pressed" from="button_change_scene" to="." method="_on_button_change_scene_pressed"]
+[connection signal="pressed" from="button_server" to="." method="_on_button_server_pressed"]

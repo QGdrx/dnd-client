@@ -1,0 +1,40 @@
+extends Node
+## Scène du serveur : res://server/server_main.tscn
+# Pour l'instant elle démarre le serveur et affiche ce qui se passe.
+# Le relais des messages est fait par Net. Les tours, la liste des joueurs
+# et le narrateur seront ajoutés ici dans les parties suivantes.
+
+
+func _ready() -> void:
+	Net.client_connected.connect(_on_client_connected)
+	Net.client_disconnected.connect(_on_client_disconnected)
+	Net.server_message_received.connect(_on_server_message_received)
+
+	var port := int(_get_arg("port", str(Net.DEFAULT_PORT)))
+	if Net.start_server(port) != OK:
+		get_tree().quit(1)
+		return
+	print("=== SERVEUR PRÊT ===")
+	print("Port (UDP) : %d" % port)
+	print("Adresses à donner aux joueurs : ", ", ".join(Net.get_local_ipv4_addresses()))
+
+
+func _on_client_connected(peer_id: int) -> void:
+	print("Joueur connecté : %d (%d connecté(s))" % [peer_id, multiplayer.get_peers().size()])
+
+
+func _on_client_disconnected(peer_id: int) -> void:
+	print("Joueur parti : %d (%d connecté(s))" % [peer_id, multiplayer.get_peers().size()])
+
+
+# Messages destinés au serveur seulement (les autres sont relayés automatiquement par Net)
+func _on_server_message_received(sender: int, type: String, data: Dictionary) -> void:
+	print("Message pour le serveur : '%s' de %d : %s" % [type, sender, str(data)])
+
+
+# Lit un argument de la forme --nom=valeur donné après "--" en ligne de commande.
+func _get_arg(key: String, default_value: String) -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--%s=" % key):
+			return arg.get_slice("=", 1)
+	return default_value

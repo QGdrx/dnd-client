@@ -69,3 +69,35 @@ func on_corrupted_knight_death() -> void :
 func on_golem_death() -> void :
 	interaction_manager.show_message_dialog("Vous récupérez la clef en diamant sur les restes du Golem !")
 	item_manager.add_item("key_diamond")
+
+# Ajouté pour le multijoueur
+
+
+func m_register_map_units() -> void:
+	for unit in get_tree().get_nodes_in_group("units"):
+		if unit.has_signal("moved_finished"):
+			if unit.moved_finished.is_connected(on_unit_moved):
+				unit.moved_finished.disconnect(on_unit_moved)
+			if not unit.moved_finished.is_connected(m_on_unit_moved):
+				unit.moved_finished.connect(m_on_unit_moved)
+
+
+func m_on_unit_moved(unit: Node2D) -> void:
+	if in_combat or not Net.is_online():
+		return
+	var enemy: Node2D = get_adjacent_enemy(unit)
+	if enemy != null:
+		await m_start_combat(unit, enemy)
+
+
+func m_start_combat(attacker: Node2D, defender: Node2D) -> void:
+	if in_combat:
+		return
+	in_combat = true
+	NarratorEvents.combat_started.emit(attacker.name, defender.name)
+	var combat_scene := preload("res://scenes/testfightscene.tscn").instantiate()
+	get_tree().root.add_child(combat_scene)
+	await get_tree().process_frame
+	combat_scene.m_create_combat(attacker, defender)
+	await combat_scene.combat_finished
+	in_combat = false
