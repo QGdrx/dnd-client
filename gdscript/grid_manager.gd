@@ -557,7 +557,6 @@ func m_animate_shared_player_path(data: Dictionary) -> void:
 			MultiplayerManager.m_finish_multiplayer_turn_after_move()
 
 
-# Ajouté pour le multijoueur
 func m_apply_remote_map_change(map_path: String, placeplayeratmarker: bool) -> void:
 	if map_node != null and map_node.scene_file_path == map_path:
 		return

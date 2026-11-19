@@ -71,8 +71,6 @@ func on_golem_death() -> void :
 	item_manager.add_item("key_diamond")
 
 # Ajouté pour le multijoueur
-
-
 func m_register_map_units() -> void:
 	for unit in get_tree().get_nodes_in_group("units"):
 		if unit.has_signal("moved_finished"):

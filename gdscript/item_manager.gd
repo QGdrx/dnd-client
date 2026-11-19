@@ -273,11 +273,11 @@ func update_background_visibility(active: bool) -> void:
 # Ajouté pour le multijoueur
 var m_applying_network_action: bool = false
 
-# Ajouté pour le multijoueur
+
 func _enter_tree() -> void:
 	call_deferred("m_connect_network_signals")
 
-# Ajouté pour le multijoueur
+
 func m_connect_network_signals() -> void:
 	if not Net.message_received.is_connected(m_on_network_message):
 		Net.message_received.connect(m_on_network_message)
@@ -299,11 +299,12 @@ func m_on_item_equipped(slot: String, item_id: String) -> void:
 		return
 	m_request_inventory_action("equip", item_id)
 
+
 func m_on_connected_to_server() -> void:
 	if Net.mode == Net.Mode.CLIENT:
 		Net.send_to_server("inventory_state_request", {})
 
-# Ajouté pour le multijoueur
+
 func m_can_use_inventory() -> bool:
 	if not Net.is_online():
 		return true
@@ -313,35 +314,17 @@ func m_can_use_inventory() -> bool:
 		return false
 	return manager.m_can_use_inventory()
 
-func m_request_inventory_action(
-	action: String,
-	item_id: String = "",
-	slot: String = "",
-	extra_data: Dictionary = {}
-) -> void:
+func m_request_inventory_action(action: String, item_id: String = "", slot: String = "", extra_data: Dictionary = {}) -> void:
 	if not Net.is_online():
-		m_apply_network_inventory_action({
-			"action": action,
-			"item_id": item_id,
-			"slot": slot,
-			"extra_data": extra_data
-		})
+		m_apply_network_inventory_action({"action": action, "item_id": item_id, "slot": slot, "extra_data": extra_data})
 		return
-
 	if Net.mode != Net.Mode.CLIENT:
 		return
-
 	if not m_can_use_inventory():
 		return
+	Net.send_to_server("inventory_action_request", {"action": action, "item_id": item_id, "slot": slot, "extra_data": extra_data})
 
-	Net.send_to_server("inventory_action_request", {
-		"action": action,
-		"item_id": item_id,
-		"slot": slot,
-		"extra_data": extra_data
-	})
 
-# Ajouté pour le multijoueur
 func m_on_network_message(type: String, data: Dictionary, _sender: int) -> void:
 	match type:
 		"inventory_action_apply":
@@ -349,7 +332,7 @@ func m_on_network_message(type: String, data: Dictionary, _sender: int) -> void:
 		"inventory_state":
 			m_apply_inventory_snapshot(data.get("inventory", {}), data.get("equipped", {}), data.get("opened_chests", []), int(data.get("current_HP", -1)))
 
-# Ajouté pour le multijoueur
+
 func m_apply_network_inventory_action(data: Dictionary) -> void:
 	var action := String(data.get("action", ""))
 	var item_id := String(data.get("item_id", ""))
@@ -382,7 +365,7 @@ func m_apply_network_inventory_action(data: Dictionary) -> void:
 	if Net.mode == Net.Mode.CLIENT and sender_peer_id == Net.my_id:
 		m_send_inventory_state()
 
-# Ajouté pour le multijoueur
+
 func m_send_inventory_state() -> void:
 	if Net.mode != Net.Mode.CLIENT:
 		return
@@ -393,8 +376,6 @@ func m_send_inventory_state() -> void:
 	Net.send("inventory_state", {"inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true), "opened_chests": opened_chests.duplicate(true), "current_HP": current_hp})
 
 
-
-# Ajouté pour le multijoueur
 func m_apply_inventory_snapshot(new_inventory: Dictionary, new_equipped: Dictionary, new_opened_chests: Array, new_current_hp: int = -1) -> void:
 	var player := get_player()
 	var previous_equipped: Dictionary = equipped.duplicate(true)
@@ -423,16 +404,13 @@ func m_apply_inventory_snapshot(new_inventory: Dictionary, new_equipped: Diction
 	inventory_changed.emit()
 
 
-# Ajouté pour le multijoueur
 func m_close_inventory_if_needed() -> void:
 	inventory_open = false
-
 	if inventory_scene != null and is_instance_valid(inventory_scene):
 		inventory_scene.queue_free()
-
 	inventory_scene = preload("res://scenes/inventory.tscn").instantiate()
 
-# Ajouté pour le multijoueur
+
 func m_on_item_unequipped(slot: String) -> void:
 	if m_applying_network_action or not Net.is_online():
 		return

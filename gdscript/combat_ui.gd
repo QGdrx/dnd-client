@@ -411,12 +411,11 @@ var m_game_over_overlay: CanvasLayer
 var m_frozen_camera: Camera2D
 var m_restart_received: bool = false
 
-# Ajouté pour le multijoueur
+
 func m_create_combat(_attacker: Node2D, _defender: Node2D) -> void:
 	create_combat(_attacker, _defender)
 
 
-# Ajouté pour le multijoueur
 func m_wait_for_combat_action_or_turn(action_index: int) -> Dictionary:
 	while is_instance_valid(self):
 		var action = MultiplayerManager.m_take_pending_combat_action(combat_id, action_index)
@@ -427,14 +426,13 @@ func m_wait_for_combat_action_or_turn(action_index: int) -> Dictionary:
 		await get_tree().process_frame
 	return {}
 
-# Ajouté pour le multijoueur
+
 func m_on_restart_message(type: String, _data: Dictionary, _sender: int) -> void:
 	if type != "restart_game" or m_restart_received:
 		return
 	m_restart_game()
 
 
-# Ajouté pour le multijoueur
 func m_restart_game() -> void:
 	m_restart_received = true
 	if Net.message_received.is_connected(m_on_restart_message):

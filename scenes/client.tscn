@@ -7,95 +7,26 @@
 script = ExtResource("1_1t5vp")
 
 [node name="button_connect" type="Button" parent="." unique_id=971004308]
-offset_left = 43.0
-offset_top = 28.0
-offset_right = 188.0
-offset_bottom = 59.0
-text = "Connect to server"
-
-[node name="button_right" type="Button" parent="." unique_id=66682293]
-offset_left = 56.0
-offset_top = 88.0
-offset_right = 101.0
-offset_bottom = 119.0
-text = "right"
-
-[node name="button_left" type="Button" parent="." unique_id=1498860106]
-offset_left = 56.0
-offset_top = 137.0
-offset_right = 90.0
-offset_bottom = 168.0
-text = "left"
-
-[node name="button_up" type="Button" parent="." unique_id=2132645212]
-offset_left = 57.0
-offset_top = 183.0
-offset_right = 86.0
-offset_bottom = 214.0
-text = "up
-"
-
-[node name="button_down" type="Button" parent="." unique_id=1448014695]
-offset_left = 57.0
-offset_top = 229.0
-offset_right = 108.0
-offset_bottom = 260.0
-text = "down
-"
-
-[node name="button_pico2w_on" type="Button" parent="." unique_id=1316986285]
-offset_left = 57.0
-offset_top = 297.0
-offset_right = 154.0
-offset_bottom = 328.0
-text = "pico2w on test
-"
-
-[node name="button_pico2w_off" type="Button" parent="." unique_id=1112926859]
-offset_left = 205.0
-offset_top = 297.0
-offset_right = 327.0
-offset_bottom = 328.0
-text = "pico2w off test
-"
-
-[node name="button_pico2w_clignote" type="Button" parent="." unique_id=1277719355]
-offset_left = 360.0
-offset_top = 298.0
-offset_right = 522.0
-offset_bottom = 329.0
-text = "pico2w clignote test
-"
-
-[node name="button_pico2w_test" type="Button" parent="." unique_id=2117174882]
-offset_left = 276.0
-offset_top = 149.0
-offset_right = 373.0
-offset_bottom = 180.0
-text = "pico2w test"
-
-[node name="button_getplayerhealth" type="Button" parent="." unique_id=940752344]
-offset_left = 278.0
-offset_top = 59.0
-offset_right = 422.0
-offset_bottom = 90.0
-text = "Get Player Health
-"
+offset_left = 531.0
+offset_top = 51.0
+offset_right = 692.0
+offset_bottom = 108.0
+text = "Connect & Play Multiplayer"
 
 [node name="button_change_scene" type="Button" parent="." unique_id=938838002]
-offset_left = 269.0
-offset_top = 225.0
-offset_right = 384.0
-offset_bottom = 256.0
-text = "Chance Scene
+offset_left = 45.0
+offset_top = 51.0
+offset_right = 190.0
+offset_bottom = 107.0
+text = "Play Solo
 "
 
 [node name="button_server" type="Button" parent="." unique_id=1487713383]
-offset_left = 425.5
-offset_top = 225.0
-offset_right = 540.50024
-offset_bottom = 256.0
-text = "Server
+offset_left = 356.0
+offset_top = 51.0
+offset_right = 506.0
+offset_bottom = 108.0
+text = "Create Server
 
 "
 
@@ -107,14 +38,5 @@ script = ExtResource("2_4tr0r")
 transform = Transform3D(1, 0, 0, 0, -0.120605, 0.992701, 0, -0.992701, -0.120605, 0, 4, 55.4082)
 
 [connection signal="pressed" from="button_connect" to="." method="_on_button_connect_pressed"]
-[connection signal="pressed" from="button_right" to="." method="_on_button_right_pressed"]
-[connection signal="pressed" from="button_left" to="." method="_on_button_left_pressed"]
-[connection signal="pressed" from="button_up" to="." method="_on_button_up_pressed"]
-[connection signal="pressed" from="button_down" to="." method="_on_button_down_pressed"]
-[connection signal="pressed" from="button_pico2w_on" to="." method="_on_button_pressed"]
-[connection signal="pressed" from="button_pico2w_off" to="." method="_on_button_pico_2w_off_pressed"]
-[connection signal="pressed" from="button_pico2w_clignote" to="." method="_on_button_pico_2w_clignote_pressed"]
-[connection signal="pressed" from="button_pico2w_test" to="." method="_on_button_pico_2w_test_pressed"]
-[connection signal="pressed" from="button_getplayerhealth" to="." method="_on_button_getplayerhealth_pressed"]
 [connection signal="pressed" from="button_change_scene" to="." method="_on_button_change_scene_pressed"]
 [connection signal="pressed" from="button_server" to="." method="_on_button_server_pressed"]

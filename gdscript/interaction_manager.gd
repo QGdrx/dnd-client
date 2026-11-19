@@ -253,7 +253,6 @@ func travel_to(target_scene: String, is_back: bool) -> void:
 @onready var m_network_signals_connected: bool = m_connect_network_signals()
 
 
-# Ajouté pour le multijoueur
 func m_connect_network_signals() -> bool:
 	call_deferred("m_redirect_interaction_signal")
 	if not Net.message_received.is_connected(m_on_network_message):
@@ -261,7 +260,6 @@ func m_connect_network_signals() -> bool:
 	return true
 
 
-# Ajouté pour le multijoueur
 func m_redirect_interaction_signal() -> void:
 	if grid_manager == null:
 		return
@@ -271,7 +269,6 @@ func m_redirect_interaction_signal() -> void:
 		grid_manager.interaction_triggered.connect(m_on_interaction_triggered)
 
 
-# Ajouté pour le multijoueur
 func m_on_interaction_triggered(cell: Vector2i) -> void:
 	print("=== INTERACTION MULTIJOUEUR sur cell: ", cell, " ===")
 	var tile_data = grid_manager.get_cell_tile_data(cell)
@@ -285,7 +282,6 @@ func m_on_interaction_triggered(cell: Vector2i) -> void:
 	m_handle_interaction(id)
 
 
-# Ajouté pour le multijoueur
 func m_handle_interaction(id: String) -> void:
 	if id.is_empty():
 		return
@@ -302,7 +298,6 @@ func m_handle_interaction(id: String) -> void:
 			push_error("Id d'interaction inconnu: %s" % id)
 
 
-# Ajouté pour le multijoueur
 func m_handle_door(id: String) -> void:
 	if not DOOR_DATA.has(id):
 		push_error("Aucune donnée de porte pour id '%s'" % id)
@@ -314,7 +309,6 @@ func m_handle_door(id: String) -> void:
 	)
 
 
-# Ajouté pour le multijoueur
 func m_handle_back(id: String) -> void:
 	if not BACK_DATA.has(id):
 		push_error("Aucune donnée de back pour id '%s'" % id)
@@ -326,7 +320,6 @@ func m_handle_back(id: String) -> void:
 	)
 
 
-# Ajouté pour le multijoueur
 func m_handle_chest(id: String) -> void:
 	if not CHEST_DATA.has(id):
 		push_error("Id de coffre inconnue: %s" % id)
@@ -364,7 +357,6 @@ func m_handle_chest(id: String) -> void:
 	show_message_dialog(message)
 
 
-# Ajouté pour le multijoueur
 func m_travel_to(target_scene: String, is_back: bool) -> void:
 	if Net.mode == Net.Mode.CLIENT:
 		Net.send_to_server("request_map_change", {
@@ -372,15 +364,12 @@ func m_travel_to(target_scene: String, is_back: bool) -> void:
 			"placeplayeratmarker": is_back
 		})
 		return
-
 	grid_manager.change_map(target_scene, is_back)
-
 	if target_scene == CAVERN_1_SCENE and not inventory_hint_shown:
 		show_inventory_hint()
 
 
-# Ajouté pour le multijoueur
-func m_on_network_message(type: String, data: Dictionary, sender: int) -> void:
+func m_on_network_message(type: String, data: Dictionary, _sender: int) -> void:
 	match type:
 		"map_change":
 			if Net.mode != Net.Mode.CLIENT:

@@ -540,7 +540,7 @@ func m_setup_multiplayer_server() -> void:
 	m_multiplayer_server_enabled = true
 	print("[Narrateur TTS multi] Le serveur diffusera l'audio généré.")
 
-# Ajouté pour le multijoueur
+
 func m_setup_multiplayer_client() -> void:
 	if Net.mode != Net.Mode.CLIENT:
 		return
@@ -555,7 +555,7 @@ func m_setup_multiplayer_client() -> void:
 		Net.message_received.connect(m_on_network_message)
 	print("[Narrateur TTS multi] Client prêt à recevoir l'audio.")
 
-# Ajouté pour le multijoueur
+
 func m_broadcast_audio_start() -> void:
 	if Net.mode != Net.Mode.SERVER:
 		return
@@ -565,7 +565,6 @@ func m_broadcast_audio_start() -> void:
 	Net.send("narrator_audio_start", { "id": m_audio_stream_id, "sample_rate": stream_sample_rate})
 
 
-# Ajouté pour le multijoueur
 func m_broadcast_audio_bytes(bytes: PackedByteArray) -> void:
 	if Net.mode != Net.Mode.SERVER:
 		return
@@ -578,7 +577,6 @@ func m_broadcast_audio_bytes(bytes: PackedByteArray) -> void:
 		Net.send("narrator_audio_chunk", { "id": m_audio_stream_id, "bytes": chunk})
 
 
-# Ajouté pour le multijoueur
 func m_broadcast_audio_end() -> void:
 	if Net.mode != Net.Mode.SERVER:
 		return
@@ -587,7 +585,6 @@ func m_broadcast_audio_end() -> void:
 	Net.send("narrator_audio_end", { "id": m_audio_stream_id})
 
 
-# Ajouté pour le multijoueur
 func m_on_network_message(message_type: String, data: Variant, _sender_id: int) -> void:
 	if Net.mode != Net.Mode.CLIENT:
 		return
@@ -614,7 +611,6 @@ func m_on_network_message(message_type: String, data: Variant, _sender_id: int) 
 			m_play_received_audio()
 
 
-# Ajouté pour le multijoueur
 func m_play_received_audio() -> void:
 	if m_remote_audio_data.is_empty():
 		return

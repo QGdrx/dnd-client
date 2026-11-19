@@ -1,47 +1,42 @@
 [gd_scene format=3 uid="uid://ckjmjsounr2dp"]
 
-[ext_resource type="PackedScene" uid="uid://dnetpxdkqva5f" path="res://tilemaps/test/maps/ExteriorMapTest.tmx" id="2_01s82"]
-[ext_resource type="PackedScene" uid="uid://h40vfyxsnto7" path="res://tilemaps/highlight_layer.tscn" id="3_6rlwv"]
-[ext_resource type="PackedScene" uid="uid://cgruidoxxhwyg" path="res://scenes/player_2d.tscn" id="4_krkt8"]
-[ext_resource type="Script" uid="uid://dr2mwk077sn4w" path="res://gdscript/camera_2d.gd" id="5_sa0hp"]
-[ext_resource type="PackedScene" uid="uid://p6pa7547j2w1" path="res://scenes/wolf.tscn" id="6_e4wge"]
-[ext_resource type="Texture2D" uid="uid://crwfw7blu7noi" path="res://textures/Worldbuilding/Background/Forest.png" id="9_sw310"]
-[ext_resource type="Script" uid="uid://dywbm0xm14b4" path="res://gdscript/background.gd" id="10_4dknp"]
+[ext_resource type="Script" uid="uid://0t2tks5ubbcw" path="res://gdscript/client.gd" id="1_kvmu3"]
+[ext_resource type="Script" uid="uid://86s8u4s1iqnh" path="res://gdscript/camera_3d.gd" id="2_egwtr"]
 
-[node name="ExteriorMapTest" unique_id=1707554993 instance=ExtResource("2_01s82")]
-y_sort_enabled = true
+[node name="client" type="Node3D" unique_id=1782157096]
+script = ExtResource("1_kvmu3")
 
-[node name="highlight_layer" parent="." index="10" unique_id=1042280122 instance=ExtResource("3_6rlwv")]
+[node name="button_connect" type="Button" parent="." unique_id=971004308]
+offset_left = 386.0
+offset_top = 43.0
+offset_right = 532.0
+offset_bottom = 74.0
+text = "Connect to Server"
 
-[node name="Units" type="Node2D" parent="." index="11" unique_id=160030746]
-y_sort_enabled = true
+[node name="button_change_scene" type="Button" parent="." unique_id=938838002]
+offset_left = 27.0
+offset_top = 40.0
+offset_right = 142.0
+offset_bottom = 71.0
+text = "Play Solo
+"
 
-[node name="Players" type="Node2D" parent="Units" index="0" unique_id=1697953054]
-y_sort_enabled = true
+[node name="button_server" type="Button" parent="." unique_id=1487713383]
+offset_left = 220.0
+offset_top = 42.0
+offset_right = 335.00024
+offset_bottom = 73.0
+text = "Create Server
 
-[node name="Player2D" parent="Units/Players" index="0" unique_id=264204371 instance=ExtResource("4_krkt8")]
-position = Vector2(195, 773)
+"
 
-[node name="Camera2D" type="Camera2D" parent="Units/Players/Player2D" index="1" unique_id=207112045]
-zoom = Vector2(1.8, 1.8)
-script = ExtResource("5_sa0hp")
+[node name="Camera3D" type="Camera3D" parent="." unique_id=542919448]
+transform = Transform3D(1, 0, 0, 0, 0.792023, 0.610491, 0, -0.610491, 0.792023, 0, 14, 7)
+script = ExtResource("2_egwtr")
 
-[node name="NPCs" type="Node2D" parent="Units" index="1" unique_id=635557417]
-y_sort_enabled = true
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=516593142]
+transform = Transform3D(1, 0, 0, 0, -0.120605, 0.992701, 0, -0.992701, -0.120605, 0, 4, 55.4082)
 
-[node name="Wolf1" parent="Units/NPCs" index="0" unique_id=401233365 instance=ExtResource("6_e4wge")]
-y_sort_enabled = true
-position = Vector2(105, 505)
-
-[node name="Wolf2" parent="Units/NPCs" index="1" unique_id=1733869562 instance=ExtResource("6_e4wge")]
-position = Vector2(288, 362)
-
-[node name="Background" type="Sprite2D" parent="." index="12" unique_id=1031736226]
-z_index = -1
-position = Vector2(0, 100)
-scale = Vector2(0.549, 0.55)
-texture = ExtResource("9_sw310")
-script = ExtResource("10_4dknp")
-
-[node name="Marker2D" type="Marker2D" parent="." index="13" unique_id=66567803]
-position = Vector2(184, 174)
+[connection signal="pressed" from="button_connect" to="." method="_on_button_connect_pressed"]
+[connection signal="pressed" from="button_change_scene" to="." method="_on_button_change_scene_pressed"]
+[connection signal="pressed" from="button_server" to="." method="_on_button_server_pressed"]

@@ -302,6 +302,4 @@ func m_on_narrator_network_message(message_type: String, data: Dictionary, _send
 	if message_type != "narrator_owner":
 		return
 	m_narrator_owner_peer_id = int(data.get("peer_id", 0))
-	print("[Narrateur multi] Mon autorisation de narration : %s" % (
-		"oui" if m_narrator_owner_peer_id == Net.my_id else "non"
-	))
+	print("[Narrateur multi] Mon autorisation de narration : %s" % ("oui" if m_narrator_owner_peer_id == Net.my_id else "non"))

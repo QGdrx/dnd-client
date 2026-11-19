@@ -106,7 +106,6 @@ func m_setup_multiplayer_client() -> void:
 	game_launch.connect(m_on_game_launch)
 
 
-# Ajouté pour le multijoueur
 func m_narrate(facts: String) -> void:
 	if Net.mode != Net.Mode.CLIENT:
 		return

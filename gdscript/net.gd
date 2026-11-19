@@ -19,32 +19,25 @@ extends Node
 # À la réception : signal message_received (clients) ou server_message_received (serveur).
 
 const DEFAULT_PORT := 55556
-
-# Dans Godot, chaque machine du réseau (le serveur compris) a un identifiant numérique.
+# Dans Godot, chaque machine du réseau (le serveur compris) a un identifiant numérique
 # Celui du serveur vaut toujours 1 : c'est ce qui permet de lui envoyer un message
-# (rpc_id(1, ...)) et de reconnaître qu'un message vient de lui.
 const SERVER_ID := 1
-
 enum Mode { SOLO, CONNECTING, CLIENT, SERVER }
 
 var mode: Mode = Mode.SOLO
 var my_id: int = SERVER_ID       # identifiant réseau de cette instance
 var log_traffic: bool = true     # mettre false pour couper les prints du réseau
-
 var _peer: ENetMultiplayerPeer = null
 
-# --- Signaux côté client (et en solo) ---
+# Signaux client (et solo)
 # sender = identifiant réseau de l'expéditeur (1 = le serveur)
 signal message_received(type: String, data: Dictionary, sender: int)
 signal connected_to_server
 signal connection_failed
 signal disconnected_from_server
 
-# --- Signaux côté serveur ---
+# Signaux serveur
 signal server_message_received(sender: int, type: String, data: Dictionary)
-# Tous les messages relayés passent aussi par ce signal côté serveur.
-# Il sert uniquement à mémoriser le dernier état annoncé par chaque joueur,
-# sans valider ni recalculer ses déplacements.
 signal message_relayed(sender: int, type: String, data: Dictionary)
 signal client_connected(peer_id: int)
 signal client_disconnected(peer_id: int)
@@ -58,10 +51,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 
-# ======================================================================
 # Connexion
-# ======================================================================
-
 # Démarre le serveur (utilisé uniquement par la scène serveur).
 func start_server(port: int = DEFAULT_PORT) -> Error:
 	if mode != Mode.SOLO:
@@ -130,14 +120,10 @@ func _reset_to_solo() -> void:
 	my_id = SERVER_ID
 
 
-# ======================================================================
-# Envoi
-# ======================================================================
-
-# Envoie un message à tout le monde (target_peer = 0) ou à un seul joueur.
+# Envoie un message à tout le monde (target_peer = 0) ou à un seul joueur
 # Sur un client, le message passe par le serveur et REVIENT aussi à l'expéditeur :
-# c'est voulu, pour que tout le monde applique l'action au même moment.
-# Sur le serveur, send() sert à parler aux clients.
+# c'est voulu, pour que tout le monde applique l'action au même moment
+# Sur le serveur, send() sert à parler aux clients
 func send(type: String, data: Dictionary = {}, target_peer: int = 0) -> void:
 	match mode:
 		Mode.SOLO:
@@ -156,7 +142,6 @@ func send(type: String, data: Dictionary = {}, target_peer: int = 0) -> void:
 
 
 # Envoie un message au serveur seulement (il ne le relaie à personne).
-# Exemples futurs : join (nom du joueur), end_turn, narrator_event.
 func send_to_server(type: String, data: Dictionary = {}) -> void:
 	match mode:
 		Mode.CLIENT:
@@ -165,16 +150,10 @@ func send_to_server(type: String, data: Dictionary = {}) -> void:
 		Mode.CONNECTING:
 			push_warning("Net.send_to_server('%s') ignoré : connexion pas encore établie." % type)
 		_:
-			pass  # solo : pas de serveur, rien à faire
+			pass  # solo mode
 
 
-# ======================================================================
 # Fonctions appelées à distance (@rpc)
-# Une fonction @rpc s'exécute sur l'AUTRE machine quand on l'appelle avec .rpc_id().
-# Elle doit exister, avec le même nom, sur toutes les machines : c'est le cas puisque
-# Net est le même autoload partout.
-# ======================================================================
-
 # Client -> serveur : "relaie ce message".
 @rpc("any_peer", "call_remote", "reliable")
 func rpc_relay(type: String, data: Dictionary, target_peer: int) -> void:
@@ -186,7 +165,7 @@ func rpc_relay(type: String, data: Dictionary, target_peer: int) -> void:
 	_deliver(type, data, sender, target_peer)
 
 
-# Client -> serveur : message destiné au serveur seulement.
+# Client -> serveur : message destiné au serveur seulement
 @rpc("any_peer", "call_remote", "reliable")
 func rpc_to_server(type: String, data: Dictionary) -> void:
 	if mode != Mode.SERVER:
@@ -196,14 +175,14 @@ func rpc_to_server(type: String, data: Dictionary) -> void:
 	server_message_received.emit(sender, type, data)
 
 
-# Serveur -> client(s) : livraison d'un message. Seul le serveur peut l'appeler ("authority").
+# Serveur -> client(s) : livraison d'un message. Seul le serveur peut l'appeler ("authority")
 @rpc("authority", "call_remote", "reliable")
 func rpc_deliver(type: String, data: Dictionary, sender: int) -> void:
 	_log("reçu '%s' de %d" % [type, sender])
 	message_received.emit(type, data, sender)
 
 
-# Côté serveur : envoie un message à tous les clients ou à un seul.
+# Côté serveur on envoie un message à tous les clients ou à un seul.
 func _deliver(type: String, data: Dictionary, sender: int, target_peer: int) -> void:
 	if target_peer == 0:
 		rpc_deliver.rpc(type, data, sender)
@@ -213,10 +192,7 @@ func _deliver(type: String, data: Dictionary, sender: int, target_peer: int) -> 
 		_log("destinataire %d introuvable (déjà parti ?), message '%s' abandonné" % [target_peer, type])
 
 
-# ======================================================================
 # Réactions aux évènements de connexion
-# ======================================================================
-
 func _on_connected_to_server() -> void:
 	mode = Mode.CLIENT
 	my_id = multiplayer.get_unique_id()

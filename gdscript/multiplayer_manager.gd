@@ -8,6 +8,8 @@ var remote_move_tween: Tween
 var pending_combat_actions: Dictionary = {}
 var turn_label: Label
 
+var m_applying_remote_map_change: bool = false
+
 func _ready() -> void:
 	if not Net.message_received.is_connected(m_on_network_message):
 		Net.message_received.connect(m_on_network_message)
@@ -17,8 +19,6 @@ func _ready() -> void:
 		Net.disconnected_from_server.connect(m_on_network_disconnected)
 	if not Net.message_received.is_connected(m_on_map_network_message):
 		Net.message_received.connect(m_on_map_network_message)
-	if not NarratorEvents.map_entered.is_connected(m_on_local_map_entered):
-		NarratorEvents.map_entered.connect(m_on_local_map_entered)
 
 
 func _input(event: InputEvent) -> void:
@@ -153,12 +153,7 @@ func m_local_player_state() -> Dictionary:
 	var player := m_get_local_player()
 	if player == null:
 		return {}
-	return {
-		"map_path": m_current_map_path(),
-		"cell_x": player.current_cell.x,
-		"cell_y": player.current_cell.y,
-		"facing_left": player.facing_left
-	}
+	return {"map_path": m_current_map_path(), "cell_x": player.current_cell.x, "cell_y": player.current_cell.y, "facing_left": player.facing_left}
 
 
 func m_on_network_connected() -> void:
@@ -262,7 +257,7 @@ func m_on_network_message(type: String, data: Dictionary, sender: int) -> void:
 				player.can_control_turn = active_peer_id == Net.my_id
 			m_update_turn_label()
 		"inventory_action_apply", "inventory_action_rejected", "inventory_state_request":
-			m_handle_inventory_network_message(type, data, sender)
+			m_handle_inventory_network_message(type, data)
 
 
 func m_apply_shared_player_state(data: Dictionary, animate: bool) -> void:
@@ -429,21 +424,7 @@ func m_update_turn_label() -> void:
 		turn_label.text = "Tour du joueur %d" % active_peer_id
 
 
-# Ajouté pour le multijoueur
-var m_applying_remote_map_change: bool = false
-
-
-# Ajouté pour le multijoueur
-func m_on_local_map_entered(has_torch: bool, map_path: String) -> void:
-	# Les changements de carte initiés par InteractionManager transmettent déjà
-	# la destination et le sens exact du déplacement au serveur.
-	# Ne pas envoyer ici une seconde demande avec placeplayeratmarker=true :
-	# cela écrasait le sens réel du déplacement.
-	pass
-
-
-# Ajouté pour le multijoueur
-func m_on_map_network_message(type: String, data: Dictionary, sender: int) -> void:
+func m_on_map_network_message(type: String, data: Dictionary, _sender: int) -> void:
 	if type != "map_change":
 		return
 	var map_path := String(data.get("map_path", ""))
@@ -457,8 +438,8 @@ func m_on_map_network_message(type: String, data: Dictionary, sender: int) -> vo
 	m_applying_remote_map_change = false
 	m_on_map_changed()
 
-# Ajouté pour le multijoueur
-func m_handle_inventory_network_message(type: String, data: Dictionary, sender: int) -> void:
+
+func m_handle_inventory_network_message(type: String, data: Dictionary) -> void:
 	if type == "inventory_action_apply":
 		var item_manager := m_get_item_manager()
 		if item_manager == null:
@@ -477,7 +458,6 @@ func m_handle_inventory_network_message(type: String, data: Dictionary, sender: 
 			item_manager.m_send_inventory_state()
 
 
-# Ajouté pour le multijoueur
 func m_get_item_manager() -> Node:
 	var scene := m_get_current_scene()
 	if scene == null:
@@ -485,7 +465,6 @@ func m_get_item_manager() -> Node:
 	return scene.find_child("ItemManager", true, false)
 
 
-# Ajouté pour le multijoueur
 func m_can_use_inventory() -> bool:
 	if not Net.is_online():
 		return true
